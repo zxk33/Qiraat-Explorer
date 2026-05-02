@@ -1,0 +1,32 @@
+{
+  "1:4:1": {
+    "category": "imalah",
+    "khalafText": "مَلِكِ",
+    "khalafHtml": "مَ<span class=\"khalaf-mark-imalah\">لِ</span>كِ"
+  },
+  "1:6:2": {
+    "category": "idgham_saghir",
+    "khalafHtml": "ٱل<span class=\"khalaf-mark-idgham\">صِّ</span>رَٰطَ"
+  },
+  "1:7:1": {
+    "category": "idgham_saghir",
+    "khalafHtml": "<span class=\"khalaf-mark-idgham\">صِ</span>رَٰطَ"
+  },
+  "1:7:4": {
+    "category": "diff_hafs",
+    "khalafText": "عَلَيْهُمْ",
+    "khalafHtml": "عَلَيْ<span class=\"khalaf-mark-diff\">هُمْ</span>"
+  },
+  "1:7:7": {
+    "category": "diff_hafs",
+    "khalafText": "عَلَيْهُمْ",
+    "khalafHtml": "عَلَيْ<span class=\"khalaf-mark-diff\">هُمْ</span>"
+  },
+  "5:6:15": {
+    "category": "diff_hafs"
+  },
+  "20:96:5": {
+    "category": "diff_hafs",
+    "khalafText": "تَبْصُرُوا۟"
+  }
+}

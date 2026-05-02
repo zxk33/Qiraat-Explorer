@@ -1,0 +1,35 @@
+{
+  "name": "qiraat-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf .next",
+    "dev": "WATCHPACK_POLLING=true WATCHPACK_POLLING_INTERVAL=1000 next dev --webpack -H 127.0.0.1 -p 3000",
+    "dev:clean": "npm run clean && WATCHPACK_POLLING=true WATCHPACK_POLLING_INTERVAL=1000 next dev --webpack -H 127.0.0.1 -p 3000",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "gen:mushaf": "npx --yes tsx scripts/generate-mushaf-pages.ts",
+    "pdf:khalaf-placeholder": "node scripts/write-khalaf-placeholder-pdf.mjs",
+    "pdf:khalaf-archive": "node scripts/download-khalaf-mushaf-archive.mjs",
+    "khalaf:merge": "node scripts/merge-khalaf-overrides.mjs"
+  },
+  "dependencies": {
+    "@quranjs/api": "^2.2.0",
+    "kfgqpc-uthmanic-script-hafs-regular": "^1.0.0",
+    "next": "16.2.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.2",
+    "pdf-lib": "^1.17.1",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
