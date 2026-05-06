@@ -113,12 +113,15 @@ export type ChapterPayload = {
   nameArabic: string;
   pages: number[];
   translatedName?: { name: string; languageName?: string };
+  revelationPlace?: string;
+  versesCount?: number;
 };
 
 function mapChapter(raw: Record<string, unknown>): ChapterPayload {
   const tr = raw.translated_name as
     | { name?: string; language_name?: string }
     | undefined;
+  const versesRaw = raw.verses_count;
   return {
     id: raw.id as number,
     nameSimple: String(raw.name_simple ?? ""),
@@ -130,6 +133,16 @@ function mapChapter(raw: Record<string, unknown>): ChapterPayload {
           languageName: tr.language_name,
         }
       : undefined,
+    revelationPlace:
+      typeof raw.revelation_place === "string"
+        ? raw.revelation_place
+        : undefined,
+    versesCount:
+      typeof versesRaw === "number"
+        ? versesRaw
+        : typeof versesRaw === "string"
+          ? Number(versesRaw) || undefined
+          : undefined,
   };
 }
 

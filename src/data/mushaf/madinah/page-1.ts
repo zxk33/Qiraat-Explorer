@@ -1,0 +1,25 @@
+/**
+ * Madīnah 15-line mushaf — Quran printed page 1 (sample / hand-aligned).
+ * Each entry is one full mushaf row (may be intentionally blank).
+ */
+export const mushafPage1 = [
+  "",
+  "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝١",
+  "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ۝٢",
+  "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝٣ مَٰلِكِ يَوْمِ ٱلدِّينِ ۝٤",
+  "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝٥ ٱهْدِنَا",
+  "ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ۝٦ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ",
+  "عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ",
+  "وَلَا ٱلضَّآلِّينَ ۝٧",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+] as const satisfies readonly string[];
+
+/** 0-based row indices rendered with centred “short line” typography (titles, separators). */
+export const mushafPage1ShortLineIndexes: ReadonlySet<number> = new Set([
+  1, // Basmalah row
+]);

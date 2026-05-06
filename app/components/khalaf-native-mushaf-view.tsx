@@ -82,7 +82,7 @@ export async function KhalafNativeMushafView({
         </p>
       ) : null}
 
-      <div className="mx-auto flex w-full flex-col gap-12 pb-12">
+      <div className="mushaf-stack mx-auto flex w-full flex-col gap-12 pb-12">
         {stripes.map((row) =>
           row.linesHtml ? (
             <MushafPage

@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/app/components/app-shell";
+import { kfgqpcUthmani } from "@/app/fonts";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -31,8 +32,9 @@ const amiri = Amiri({
 });
 
 export const metadata: Metadata = {
-  title: "Qirāʾāt Explorer",
-  description: "Explore the Qurʾān through the qirāʾāt",
+  title: "Qurʼān Reader",
+  description:
+    "A calm Qurʼān reader with translation, tafsīr excerpts, reflection, and audio.",
 };
 
 export default function RootLayout({
@@ -51,7 +53,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${playfair.variable} ${notoNaskhArabic.variable} ${amiri.variable} antialiased`}
+        className={`${inter.variable} ${playfair.variable} ${notoNaskhArabic.variable} ${amiri.variable} ${kfgqpcUthmani.variable} antialiased`}
       >
         <AppShell>{children}</AppShell>
       </body>

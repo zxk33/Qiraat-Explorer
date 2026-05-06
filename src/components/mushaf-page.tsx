@@ -33,102 +33,108 @@ export function MushafPage({ lines, linesHtml, pageNumber }: MushafPageProps) {
       id={
         pageNumber != null ? `mushaf-print-page-${pageNumber}` : undefined
       }
-      className={`mushaf-print-shell scroll-mt-28 ${kfgqpcUthmani.variable}`}
+      className="mushaf-page-wrapper scroll-mt-28"
     >
-      {pageNumber != null ? (
-        <p
-          className="mx-auto mb-4 text-center font-mono text-[10px] text-black/55"
-          dir="ltr"
-          lang="en"
-          aria-hidden
+      <div className="mushaf-container">
+        <div
+          className={`mushaf-print-shell ${kfgqpcUthmani.variable}`}
         >
-          {pageNumber}
-        </p>
-      ) : null}
-      <div className="mushaf-page" dir="rtl" lang="ar">
-        {rows.map((line, index) => {
-          const trimmed = line.trim();
-          const blankClass = trimmed.length === 0 ? " mushaf-line-blank" : "";
-          const keyBase = `${useHtml ? "h" : "t"}-${index}`;
-          const distributeClass =
-            trimmed.length > 0 ? " mushaf-line-distribute" : "";
-          if (!useHtml) {
-            const parts = arabicWordsForMushafLine(line);
-            if (parts.length === 0) {
-              return (
-                <div
-                  className={`mushaf-line${blankClass}`}
-                  dir="rtl"
-                  lang="ar"
-                  key={keyBase}
-                >
-                  {"\u00a0"}
-                </div>
-              );
-            }
-            if (parts.length === 1) {
+          {pageNumber != null ? (
+            <p
+              className="mx-auto mb-4 text-center font-mono text-[10px] text-black/55"
+              dir="ltr"
+              lang="en"
+              aria-hidden
+            >
+              {pageNumber}
+            </p>
+          ) : null}
+          <div className="mushaf-page" dir="rtl" lang="ar">
+            {rows.map((line, index) => {
+              const trimmed = line.trim();
+              const blankClass = trimmed.length === 0 ? " mushaf-line-blank" : "";
+              const keyBase = `${useHtml ? "h" : "t"}-${index}`;
+              const distributeClass =
+                trimmed.length > 0 ? " mushaf-line-distribute" : "";
+              if (!useHtml) {
+                const parts = arabicWordsForMushafLine(line);
+                if (parts.length === 0) {
+                  return (
+                    <div
+                      className={`mushaf-line${blankClass}`}
+                      dir="rtl"
+                      lang="ar"
+                      key={keyBase}
+                    >
+                      {"\u00a0"}
+                    </div>
+                  );
+                }
+                if (parts.length === 1) {
+                  return (
+                    <div
+                      className={`mushaf-line${blankClass}${distributeClass}`}
+                      dir="rtl"
+                      lang="ar"
+                      key={keyBase}
+                    >
+                      <span className="mushaf-line-token">{parts[0]}</span>
+                      <span className="mushaf-line-gutter" aria-hidden />
+                    </div>
+                  );
+                }
+                return (
+                  <div
+                    className={`mushaf-line${blankClass}${distributeClass}`}
+                    dir="rtl"
+                    lang="ar"
+                    key={keyBase}
+                  >
+                    {parts.flatMap((w, wi) =>
+                      wi === 0
+                        ? [
+                            <span key={`t-${wi}`} className="mushaf-line-token">
+                              {w}
+                            </span>,
+                          ]
+                        : [
+                            <span
+                              key={`g-${wi}`}
+                              className="mushaf-line-gutter"
+                              aria-hidden
+                            />,
+                            <span key={`t-${wi}`} className="mushaf-line-token">
+                              {w}
+                            </span>,
+                          ]
+                    )}
+                  </div>
+                );
+              }
+              if (trimmed.length === 0) {
+                return (
+                  <div
+                    className={`mushaf-line${blankClass}`}
+                    dir="rtl"
+                    lang="ar"
+                    key={keyBase}
+                  >
+                    {"\u00a0"}
+                  </div>
+                );
+              }
               return (
                 <div
                   className={`mushaf-line${blankClass}${distributeClass}`}
                   dir="rtl"
                   lang="ar"
                   key={keyBase}
-                >
-                  <span className="mushaf-line-token">{parts[0]}</span>
-                  <span className="mushaf-line-gutter" aria-hidden />
-                </div>
+                  dangerouslySetInnerHTML={{ __html: line }}
+                />
               );
-            }
-            return (
-              <div
-                className={`mushaf-line${blankClass}${distributeClass}`}
-                dir="rtl"
-                lang="ar"
-                key={keyBase}
-              >
-                {parts.flatMap((w, wi) =>
-                  wi === 0
-                    ? [
-                        <span key={`t-${wi}`} className="mushaf-line-token">
-                          {w}
-                        </span>,
-                      ]
-                    : [
-                        <span
-                          key={`g-${wi}`}
-                          className="mushaf-line-gutter"
-                          aria-hidden
-                        />,
-                        <span key={`t-${wi}`} className="mushaf-line-token">
-                          {w}
-                        </span>,
-                      ]
-                )}
-              </div>
-            );
-          }
-          if (trimmed.length === 0) {
-            return (
-              <div
-                className={`mushaf-line${blankClass}`}
-                dir="rtl"
-                lang="ar"
-                key={keyBase}
-              >
-                {"\u00a0"}
-              </div>
-            );
-          }
-          return (
-            <div
-              className={`mushaf-line${blankClass}${distributeClass}`}
-              dir="rtl"
-              lang="ar"
-              key={keyBase}
-              dangerouslySetInnerHTML={{ __html: line }}
-            />
-          );
-        })}
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

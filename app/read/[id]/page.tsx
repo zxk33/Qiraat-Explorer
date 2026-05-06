@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { KhalafColoursStudyToolbar } from "@/app/components/khalaf-colours-study-toolbar";
-import { MushafAnchorScroll } from "@/app/components/mushaf-anchor-scroll";
-import { QiraatComparisonPanel } from "@/app/components/qiraat-comparison-panel";
-import { ReadStudyDock } from "@/app/components/read-study-dock";
-import { StudyVerseShell } from "@/app/components/study-verse";
+import { MushafPrintedNav } from "@/app/components/mushaf-printed-nav";
+import { ReaderAyah } from "@/app/components/reader-ayah";
+import { ReaderReadingOptions } from "@/app/components/reader-reading-options";
+import { FloatingAudioButton } from "@/src/components/audio/floating-audio-button";
 import { formatTranslationText } from "@/lib/format-translation";
 import { sanitizeArabicDisplay } from "@/lib/sanitize-arabic-display";
 import {
@@ -12,12 +11,13 @@ import {
   loadTranslationVersesForChapter,
   type TranslationVerseRow,
 } from "@/lib/server-quran-data";
+import { getMushafPageBoundsForSurah } from "@/lib/surah-mushaf-page-fallback";
 import {
-  getMushafPageBoundsForSurah,
-  normalizeMushafPagesFromChapter,
-} from "@/lib/surah-mushaf-page-fallback";
-import { MushafPage } from "@/src/components/mushaf-page";
-import { getStaticMushafPageLines } from "@/src/data/mushaf/registry";
+  getMadinahMushafPage,
+  MADINAH_MAX_PAGE,
+  MADINAH_MIN_PAGE,
+} from "@/src/data/mushaf/madinah/index";
+import { MushafPrintedPage } from "@/src/components/mushaf/mushaf-page";
 
 type Verse = TranslationVerseRow;
 
@@ -30,6 +30,8 @@ type ChapterDetail = {
     name: string;
     languageName?: string;
   };
+  revelationPlace?: string;
+  versesCount?: number;
 };
 
 async function getChapter(id: string): Promise<ChapterDetail> {
@@ -41,6 +43,8 @@ async function getChapter(id: string): Promise<ChapterDetail> {
       nameArabic: c.nameArabic,
       pages: c.pages,
       translatedName: c.translatedName,
+      revelationPlace: c.revelationPlace,
+      versesCount: c.versesCount,
     };
   } catch {
     const numericId = Number(id) || 1;
@@ -55,184 +59,199 @@ async function getChapter(id: string): Promise<ChapterDetail> {
   }
 }
 
+function formatRev(s?: string): string | null {
+  const t = s?.trim();
+  if (!t) return null;
+  return t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, " ");
+}
+
+function parseMushafPrintedPage(raw?: string | string[]): number {
+  const p = Array.isArray(raw) ? raw[0] : raw;
+  const n = parseInt(p ?? "", 10);
+  if (!Number.isFinite(n)) return MADINAH_MIN_PAGE;
+  return Math.min(MADINAH_MAX_PAGE, Math.max(MADINAH_MIN_PAGE, n));
+}
+
 export default async function ChapterPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{
-    view?: string;
-    p?: string;
-    compare?: string;
-    q?: string;
-    /** Khalaf curated colour overlays in translation/study mode */
-    kc?: string;
+    mode?: string;
+    mushafPage?: string;
   }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
 
-  const view: "mushaf" | "translation" =
-    sp.view === "translation" ? "translation" : "mushaf";
+  const isMushaf = sp.mode === "mushaf";
+  const mushafPrintedPage = parseMushafPrintedPage(sp.mushafPage);
 
-  const showCompare = sp.compare === "1";
+  const mushafPayload = isMushaf
+    ? getMadinahMushafPage(mushafPrintedPage)
+    : null;
 
-  const chapter = await getChapter(id);
-  const pagesTuple = normalizeMushafPagesFromChapter(chapter.id, chapter.pages);
-  const pages = [pagesTuple[0], pagesTuple[1]];
-  const firstSurahPage = pages[0] ?? 1;
-  const lastSurahPage = pages.length > 0 ? pages[pages.length - 1]! : 604;
-
-  const pParam = Array.isArray(sp.p) ? sp.p[0] : sp.p;
-  const parsedP = parseInt(pParam ?? "", 10);
-  const hasExplicitPage =
-    pParam !== undefined && pParam !== "" && Number.isFinite(parsedP);
-  const mushafPage = hasExplicitPage
-    ? Math.min(lastSurahPage, Math.max(firstSurahPage, parsedP))
-    : firstSurahPage;
-
-  let verses: Verse[] | null = null;
-  if (view === "translation") {
-    verses = await loadTranslationVersesForChapter(id);
-  }
-
-  const nextSurahMushafHref =
-    chapter.id < 114
-      ? (() => {
-          const q = new URLSearchParams();
-          q.set("view", "mushaf");
-          if (sp.compare === "1") q.set("compare", "1");
-          if (typeof sp.q === "string" && sp.q.trim()) q.set("q", sp.q);
-          return `/read/${chapter.id + 1}?${q.toString()}`;
-        })()
-      : null;
+  const [chapter, verses] = await Promise.all([
+    getChapter(id),
+    isMushaf ? Promise.resolve([] as Verse[]) : loadTranslationVersesForChapter(id),
+  ]);
 
   const subLabel =
     chapter.translatedName?.name?.trim() || chapter.nameSimple;
+  const rev = formatRev(chapter.revelationPlace);
+  const versesCount =
+    chapter.versesCount ?? (verses.length > 0 ? verses.length : null);
+
+  const nextHref =
+    chapter.id < 114 ? `/read/${chapter.id + 1}` : null;
+
+  if (isMushaf) {
+    return (
+      <div className="min-h-screen">
+        <div
+          className="sticky top-[64px] z-30 border-b border-app-border/70 bg-[color-mix(in_oklab,var(--background)_94%,transparent)] px-4 py-2.5 backdrop-blur-md md:px-8"
+          style={{ borderBottomWidth: "1px", paddingTop: "10px", paddingBottom: "10px" }}
+        >
+          <div
+            className="mx-auto flex w-full max-w-[860px] flex-col items-center gap-2"
+            style={{ maxWidth: "860px", rowGap: "8px" }}
+          >
+            <div className="flex w-full items-center justify-start" style={{ minHeight: "20px" }}>
+              <Link
+                href="/read"
+                className="reader-text-action text-[13px] text-app-muted hover:text-app-accent"
+                style={{ fontSize: "13px" }}
+              >
+                ← Surahs
+              </Link>
+            </div>
+            <Suspense fallback={null}>
+              <ReaderReadingOptions />
+            </Suspense>
+            <Suspense fallback={null}>
+              <MushafPrintedNav />
+            </Suspense>
+          </div>
+        </div>
+
+        {!mushafPayload ? (
+          <p className="px-4 py-20 text-center text-app-muted">
+            Could not load line data for printed page {mushafPrintedPage}.
+            Try another page between {MADINAH_MIN_PAGE} and {MADINAH_MAX_PAGE}.
+          </p>
+        ) : (
+          <MushafPrintedPage
+            lines={mushafPayload.lines}
+            shortLineIndexes={mushafPayload.shortLineIndexes}
+            pageNumber={mushafPrintedPage}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen pb-[calc(var(--study-dock-pad)+env(safe-area-inset-bottom,0px))]">
-      <main className="mx-auto max-w-[var(--study-max)] px-5 pt-8 text-app-text md:px-8 md:pt-14">
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-14 flex flex-wrap gap-x-2 gap-y-1 text-[12px] text-app-muted"
-        >
-          <Link href="/" className="hover:text-app-accent">
-            Home
-          </Link>
-          <span className="text-app-border">/</span>
-          <Link href="/read" className="hover:text-app-accent">
-            Read
-          </Link>
-          <span className="text-app-border">/</span>
-          <span className="text-app-text">{chapter.nameSimple}</span>
-        </nav>
-
-        <header className="mb-14 text-center sm:mb-20">
-          <p className="mb-6 font-mono text-[10px] tracking-[0.22em] text-app-muted uppercase">
-            Surah {chapter.id}{subLabel ? ` · ${subLabel}` : ""}
-          </p>
-          <div
-            dir="rtl"
-            lang="ar"
-            className="arabic-display-title text-[clamp(2.25rem,6vw,3.75rem)] font-medium text-app-text"
+    <div className="min-h-screen pb-[calc(var(--study-float-pad)+env(safe-area-inset-bottom,0px))]">
+      <main className="reader-shell">
+        <div className="mb-10">
+          <Link
+            href="/read"
+            className="reader-text-action text-[13px] text-app-muted hover:text-app-accent"
           >
-            {sanitizeArabicDisplay(chapter.nameArabic)}
-          </div>
-          <h1 className="surah-title mt-4 text-[1.15rem] sm:text-xl">
+            ← Surahs
+          </Link>
+        </div>
+
+        <header className="mb-10 text-center">
+          <h1 className="font-reading text-2xl font-semibold tracking-tight text-app-text sm:text-3xl">
             {chapter.nameSimple}
           </h1>
-          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-app-muted">
-            Mushaf {firstSurahPage}–{lastSurahPage}
-          </p>
+          {chapter.nameArabic ? (
+            <p
+              dir="rtl"
+              lang="ar"
+              className="arabic-display-title mx-auto mt-4 max-w-3xl text-[clamp(2rem,5vw,3.15rem)] text-app-text"
+            >
+              {sanitizeArabicDisplay(chapter.nameArabic)}
+            </p>
+          ) : null}
+
+          {(rev || versesCount != null) && (
+            <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12px] text-app-muted tabular-nums">
+              {rev ? <span>{rev}</span> : null}
+              {rev && versesCount != null ? (
+                <span className="text-app-border" aria-hidden>
+                  ·
+                </span>
+              ) : null}
+              {versesCount != null ? (
+                <span>{versesCount} verses</span>
+              ) : null}
+            </p>
+          )}
+
+          {subLabel !== chapter.nameSimple ? (
+            <p className="mt-4 text-[13px] text-app-muted">{subLabel}</p>
+          ) : null}
         </header>
 
-        {showCompare ? (
-          <QiraatComparisonPanel />
-        ) : null}
+        <div className="mb-10 flex justify-center">
+          <Suspense fallback={null}>
+            <ReaderReadingOptions />
+          </Suspense>
+        </div>
 
-        {view === "mushaf" ? (
-          <div className="w-full min-w-0 pb-10">
-            {hasExplicitPage ? (
-              <MushafAnchorScroll mushafPage={mushafPage} />
-            ) : null}
-            {(() => {
-              const lines = getStaticMushafPageLines(mushafPage);
-              if (!lines) {
-                return (
-                  <div className="rounded-lg border border-app-border px-4 py-8 text-center text-sm text-app-muted">
-                    Static 15-line mushaf for Quran page{" "}
-                    <span className="tabular-nums">{mushafPage}</span> is
-                    missing from the local dataset. Regenerate with{" "}
-                    <code className="rounded bg-app-card-elevated px-1 font-mono text-[11px]">
-                      npm run gen:mushaf
-                    </code>
-                    .
-                  </div>
-                );
-              }
+        <div className="mb-8 flex justify-center">
+          <Link
+            href="/focus?autostart=reading"
+            className="rounded-full border border-app-border bg-app-card px-4 py-1.5 text-[12px] font-medium text-app-muted transition hover:border-app-accent/45 hover:text-app-accent"
+          >
+            Start Focus Session
+          </Link>
+        </div>
+
+        {verses.length === 0 ? (
+          <p className="text-center text-[15px] text-app-muted">
+            Could not load verses for this surah. Try again later.
+          </p>
+        ) : (
+          <div className="quran-page">
+            {verses.map((verse) => {
+              const rawTr =
+                verse.translations?.find((t) => t.resourceId === 131)?.text ??
+                verse.translations?.[0]?.text ??
+                "";
+              const translationFormatted = formatTranslationText(rawTr);
+              const translationHtml = translationFormatted || rawTr || "";
               return (
-                <div className="mx-auto flex w-full flex-col gap-12">
-                  <MushafPage lines={lines} pageNumber={mushafPage} />
-                  {nextSurahMushafHref ? (
-                    <div className="flex justify-center" dir="ltr">
-                      <Link
-                        href={nextSurahMushafHref}
-                        className="inline-flex items-center justify-center rounded-full border border-[color:var(--accent-border)] bg-app-accent-muted px-6 py-3 text-[13px] font-medium text-app-accent transition hover:opacity-90"
-                      >
-                        Next surah
-                      </Link>
-                    </div>
-                  ) : null}
-                </div>
+                <ReaderAyah
+                  key={verse.id}
+                  verse={verse}
+                  translationHtml={translationHtml || ""}
+                  showTranslation={true}
+                />
               );
-            })()}
+            })}
           </div>
-        ) : null}
+        )}
 
-        {view === "translation" && verses ? (
-          <>
-            <Suspense fallback={null}>
-              <KhalafColoursStudyToolbar />
-            </Suspense>
-            <div className="pb-16">
-              <Suspense
-                fallback={
-                  <p className="py-12 text-center font-reading text-app-muted">
-                    Loading verses…
-                  </p>
-                }
-              >
-                {verses.map((verse) => (
-                  <StudyVerseShell
-                    key={verse.id}
-                    verse={verse}
-                    translationDisplay={
-                      formatTranslationText(
-                        verse.translations?.find((t) => t.resourceId === 131)
-                          ?.text ??
-                          verse.translations?.[0]?.text ??
-                          ""
-                      ) || "No translation available."
-                    }
-                  />
-                ))}
-              </Suspense>
-            </div>
-          </>
+        {nextHref ? (
+          <div className="mx-auto mt-14 max-w-2xl text-center">
+            <Link
+              href={nextHref}
+              className="reader-text-action text-[14px] font-medium text-app-accent"
+            >
+              Next surah →
+            </Link>
+          </div>
         ) : null}
       </main>
 
-      <Suspense fallback={null}>
-        <ReadStudyDock
-          chapterId={chapter.id}
-          view={view}
-          mushafPage={mushafPage}
-          defaultStartPage={firstSurahPage}
-          firstSurahPage={firstSurahPage}
-          lastSurahPage={lastSurahPage}
-        />
-      </Suspense>
+      <FloatingAudioButton
+        chapterId={chapter.id}
+        translationVerseCount={verses.length}
+      />
     </div>
   );
 }

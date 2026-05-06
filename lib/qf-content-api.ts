@@ -2,8 +2,21 @@
  * Authenticated calls to Quran Foundation Content API (same OAuth flow as @quranjs/api).
  */
 
-const AUTH_BASE = "https://oauth2.quran.foundation";
-const CONTENT_BASE = "https://apis.quran.foundation";
+function normalizedBaseUrl(raw: string | undefined, fallback: string): string {
+  const t = raw?.trim();
+  if (!t) return fallback;
+  return t.endsWith("/") ? t.slice(0, -1) : t;
+}
+
+const AUTH_BASE = normalizedBaseUrl(
+  process.env.QF_OAUTH_URL,
+  "https://oauth2.quran.foundation"
+);
+
+const CONTENT_BASE = normalizedBaseUrl(
+  process.env.QF_CONTENT_URL || process.env.QF_API_URL,
+  "https://apis.quran.foundation"
+);
 
 type CachedToken = { value: string; expiresAt: number };
 

@@ -16,8 +16,8 @@ export default async function KhalafMushafPage({
   const chapters = await fetchChaptersFromQuranComCached();
 
   return (
-    <div className="min-h-screen pb-[calc(var(--study-dock-pad)+env(safe-area-inset-bottom,0px))]">
-      <main className="mx-auto max-w-[var(--study-max)] px-5 pt-8 text-app-text md:px-8 md:pt-12">
+    <div className="min-h-screen pb-[calc(var(--study-float-pad)+env(safe-area-inset-bottom,0px))]">
+      <main className="mx-auto w-full max-w-[min(100%,calc(var(--mushaf-page-max)+clamp(32px,6vw,80px)))] px-4 pt-8 text-app-text sm:px-6 md:px-8 md:pt-12 lg:px-10">
         <header className="mb-12 text-center">
           <p className="mb-4 font-mono text-[10px] tracking-[0.22em] text-app-muted uppercase">
             Mushaf Khalaf ʿan Ḥamzah

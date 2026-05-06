@@ -1,15 +1,13 @@
 import Link from "next/link";
+import { SurahIndexClient } from "@/app/components/surah-index-client";
 import { loadChaptersList } from "@/lib/server-quran-data";
-import { sanitizeArabicDisplay } from "@/lib/sanitize-arabic-display";
 
 type Chapter = {
   id: number;
   nameSimple: string;
   nameArabic: string;
-  translatedName?: {
-    name: string;
-    languageName?: string;
-  };
+  versesCount?: number;
+  translatedName?: { name?: string };
 };
 
 function fallbackChapters(): Chapter[] {
@@ -27,13 +25,13 @@ function fallbackChapters(): Chapter[] {
 async function getChapters(): Promise<Chapter[]> {
   try {
     const rows = await loadChaptersList();
-    const chapters: Chapter[] = rows.map((c) => ({
+    return rows.map((c) => ({
       id: c.id,
       nameSimple: c.nameSimple,
       nameArabic: c.nameArabic,
+      versesCount: c.versesCount,
       translatedName: c.translatedName,
     }));
-    return chapters.length > 0 ? chapters : fallbackChapters();
   } catch {
     return fallbackChapters();
   }
@@ -41,55 +39,45 @@ async function getChapters(): Promise<Chapter[]> {
 
 export default async function ReadPage() {
   const chapters = await getChapters();
+  const rows = chapters.map((c) => ({
+    id: c.id,
+    nameSimple: c.nameSimple,
+    nameArabic: c.nameArabic,
+    versesCount: c.versesCount,
+    label: c.translatedName?.name?.trim() || c.nameSimple,
+  }));
 
   return (
-    <main className="mx-auto max-w-[var(--study-max)] px-6 py-14 md:py-20">
+    <main className="mx-auto max-w-[820px] px-5 pb-20 pt-12 md:px-8 md:pt-16">
       <nav
         aria-label="Breadcrumb"
-        className="mb-12 flex gap-2 text-[12px] text-app-muted"
+        className="mb-12 text-[13px] text-app-muted"
       >
-        <Link href="/" className="hover:text-app-accent">
+        <Link href="/" className="transition hover:text-app-accent">
           Home
         </Link>
-        <span className="text-app-border">/</span>
+        <span className="mx-2 opacity-35" aria-hidden>
+          /
+        </span>
         <span className="text-app-text">Read</span>
       </nav>
 
-      <header className="mb-14">
-        <h1 className="text-3xl font-medium tracking-tight md:text-[2.125rem]">
+      <header className="mb-12 md:mb-16">
+        <h1 className="font-reading text-[1.875rem] font-semibold tracking-tight text-app-text md:text-[2rem]">
           Surahs
         </h1>
-        <p className="font-reading mt-4 max-w-prose text-[0.9375rem] leading-7 text-app-muted">
-          {chapters.length} chapters. Opening one keeps your place in memory and
-          reopens the sticky study bar at the bottom.
+        <p className="mt-4 max-w-md text-[15px] leading-7 text-app-muted">
+          {chapters.length} chapters. Tap a row to continue reading where you left off—your verses load with optional translation alongside.
         </p>
+        <Link
+          href="/focus?autostart=reading"
+          className="mt-5 inline-flex rounded-full border border-app-border bg-app-card px-4 py-1.5 text-[12px] font-medium text-app-muted transition hover:border-app-accent/45 hover:text-app-accent"
+        >
+          Start Focus Session
+        </Link>
       </header>
 
-      <ol className="divide-y divide-[color:var(--app-border)] border-t border-[color:var(--app-border)]">
-        {chapters.map((chapter) => (
-          <li key={chapter.id}>
-            <Link
-              href={`/read/${chapter.id}`}
-              className="group flex flex-col gap-5 py-7 transition-colors sm:flex-row sm:items-center sm:justify-between md:gap-10 md:py-8"
-            >
-              <span className="font-mono text-[11px] tabular-nums text-app-muted opacity-75 group-hover:opacity-100">
-                {String(chapter.id).padStart(2, "0")}
-              </span>
-              <span className="min-w-[9rem] font-reading text-[0.9785rem] text-app-text group-hover:text-app-accent sm:flex-1 sm:text-[1rem]">
-                {chapter.translatedName?.name?.trim() ||
-                  chapter.nameSimple ||
-                  `Surah ${chapter.id}`}
-              </span>
-              <span
-                className="arabic-text text-right text-[1.375rem] text-app-text sm:max-w-[50%]"
-                dir="rtl"
-              >
-                {sanitizeArabicDisplay(chapter.nameArabic || "سورة")}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <SurahIndexClient chapters={rows} />
     </main>
   );
 }

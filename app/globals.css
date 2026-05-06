@@ -1,82 +1,104 @@
 @import "tailwindcss";
 
-/* ── Quiet study palette: default deep navy · light = warm paper · emerald accent ── */
+/* ── Qur’an reader palette (calm · premium) ── */
 :root {
-  --study-max: 960px;
-  --study-dock-pad: 10rem;
+  --study-max: 720px;
+  --reader-max: min(1050px, 100%);
+  --mushaf-page-max: 900px;
+  --study-float-pad: 4rem;
+  --mushaf-sheet-chrome-bg: #ffffff;
+  --mushaf-sheet-inner-bg: transparent;
+  --reader-page-bg: #0f172a;
 
-  --background: #0c1524;
-  --foreground: #e8eaef;
-  --surface-subtle: #111d32;
-  --border: rgba(232, 234, 239, 0.1);
-  --muted: #8b929e;
+  --background: #07111f;
+  --foreground: #f8fafc;
+  --surface-subtle: #0f172a;
+  --border: rgba(148, 163, 184, 0.2);
+  --muted: #94a3b8;
 
-  --accent: #2dd4a3;
-  --accent-muted: rgba(45, 212, 163, 0.1);
-  --accent-border: rgba(45, 212, 163, 0.25);
+  --accent: #5eead4;
+  --accent-muted: rgba(94, 234, 212, 0.12);
+  --accent-border: rgba(94, 234, 212, 0.35);
 
   --app-bg: var(--background);
-  --app-card: #121f36;
-  --app-card-elevated: #152642;
+  --app-card: #0f172a;
+  --app-card-elevated: #111c33;
   --app-accent: var(--accent);
   --app-accent-muted: var(--accent-muted);
   --app-text: var(--foreground);
   --app-text-secondary: var(--muted);
   --app-border: var(--border);
-  --shadow-study: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-study: 0 1px 0 rgba(255, 255, 255, 0.04);
 
   --app-purple: var(--accent);
   --app-purple-muted: var(--accent-muted);
+}
+
+@media (min-width: 1400px) {
+  :root {
+    --mushaf-page-max: 1100px;
+  }
+}
+
+@media (min-width: 1800px) {
+  :root {
+    --mushaf-page-max: 1300px;
+  }
 }
 
 :root[data-theme="dark"],
 :root[data-theme="green"] {
-  --background: #0c1524;
-  --foreground: #e8eaef;
-  --surface-subtle: #111d32;
-  --border: rgba(232, 234, 239, 0.1);
-  --muted: #8b929e;
-
-  --accent: #2dd4a3;
-  --accent-muted: rgba(45, 212, 163, 0.1);
-  --accent-border: rgba(45, 212, 163, 0.25);
+  --reader-page-bg: #0f172a;
+  --background: #07111f;
+  --foreground: #f8fafc;
+  --surface-subtle: #0f172a;
+  --border: rgba(148, 163, 184, 0.2);
+  --muted: #94a3b8;
+  --accent: #5eead4;
+  --accent-muted: rgba(94, 234, 212, 0.12);
+  --accent-border: rgba(94, 234, 212, 0.35);
 
   --app-bg: var(--background);
-  --app-card: #121f36;
-  --app-card-elevated: #152642;
+  --app-card: #0f172a;
+  --app-card-elevated: #111c33;
   --app-accent: var(--accent);
   --app-accent-muted: var(--accent-muted);
   --app-text: var(--foreground);
   --app-text-secondary: var(--muted);
   --app-border: var(--border);
-  --shadow-study: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-study: 0 1px 0 rgba(255, 255, 255, 0.04);
 
   --app-purple: var(--accent);
   --app-purple-muted: var(--accent-muted);
+
+  --mushaf-sheet-chrome-bg: #fdfcfa;
 }
 
 :root[data-theme="light"],
 :root[data-theme="classic"] {
-  --background: #faf8f4;
-  --foreground: #1a1917;
-  --surface-subtle: #f3f1ec;
-  --border: rgba(26, 25, 23, 0.1);
-  --muted: #6b6560;
-
-  --accent: #0d9488;
-  --accent-muted: rgba(13, 148, 136, 0.12);
+  --reader-page-bg: #ffffff;
+  --background: #fbfaf7;
+  --foreground: #1f2933;
+  --surface-subtle: #f3efe7;
+  --border: #e5e0d8;
+  --muted: #6b7280;
+  --accent: #2f9e8f;
+  --accent-muted: rgba(15, 118, 110, 0.1);
+  --accent-border: rgba(47, 158, 143, 0.35);
 
   --app-bg: var(--background);
   --app-card: #ffffff;
-  --app-card-elevated: #f3f1ec;
+  --app-card-elevated: #f8f6f1;
   --app-accent: var(--accent);
   --app-text: var(--foreground);
   --app-text-secondary: var(--muted);
   --app-border: var(--border);
-  --shadow-study: 0 1px 2px rgba(26, 25, 23, 0.04);
+  --shadow-study: 0 1px 2px rgba(31, 41, 51, 0.05);
 
   --app-purple: var(--accent);
   --app-purple-muted: var(--accent-muted);
+
+  --mushaf-sheet-chrome-bg: #fdfcfa;
 }
 
 @theme inline {
@@ -108,17 +130,22 @@ a,
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Arabic verse body */
+/* Qurʼān text — Madinah / KFQPC Uthmani Hafs primary */
 .arabic-text {
-  font-family: var(--font-arabic), serif;
+  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), Amiri, serif;
   direction: rtl;
   unicode-bidi: isolate;
   text-align: right;
   line-height: 2.05;
 }
 
+/* Translation / study view — Arabic block size (plain + Khalaf). Plain CSS so size is never dropped by Tailwind scanning. */
+.study-verse-arabic {
+  font-size: clamp(1.9rem, 0.45rem + 2.5vw, 2.4rem);
+}
+
 .arabic-display-title {
-  font-family: var(--font-arabic), serif;
+  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), serif;
   direction: rtl;
   unicode-bidi: isolate;
   text-align: center;
@@ -129,6 +156,319 @@ a,
   font-family: var(--font-display), serif;
   letter-spacing: -0.02em;
   color: var(--app-text-secondary);
+}
+
+/* Continuous-text reader (no mushaf word flex) */
+.reader-shell {
+  width: 100%;
+  max-width: var(--reader-max);
+  margin-inline: auto;
+  padding: 2.5rem clamp(1rem, 3.5vw, 1.75rem);
+  padding-bottom: calc(
+    var(--study-float-pad) + env(safe-area-inset-bottom, 0px)
+  );
+  box-sizing: border-box;
+}
+
+.quran-page {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.ayah-row {
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--app-border);
+  animation: study-fade 0.25s ease-out both;
+}
+
+.ayah-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.arabic-ayah {
+  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), Amiri,
+    "Scheherazade New", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: right;
+  font-size: clamp(2.75rem, 4.8vw + 0.55rem, 4.6rem);
+  line-height: 2.05;
+  letter-spacing: normal;
+  word-spacing: normal;
+  white-space: normal;
+  display: block;
+  color: var(--app-text);
+}
+
+.study-ayah-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.study-ayah-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--app-text-secondary);
+}
+
+.study-ayah-key {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.9rem;
+}
+
+.study-ayah-play-btn {
+  appearance: none;
+  border: 1px solid color-mix(in oklab, var(--app-accent) 30%, var(--app-border));
+  background: color-mix(in oklab, var(--app-accent) 11%, var(--app-card));
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  min-width: 2rem;
+  padding: 0.42rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--app-text);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.study-ayah-play-btn:hover {
+  border-color: color-mix(in oklab, var(--app-accent) 55%, var(--app-border));
+  background: color-mix(in oklab, var(--app-accent) 18%, var(--app-card));
+  color: var(--app-accent);
+}
+
+.study-ayah-arabic {
+  margin-bottom: 0.6rem;
+}
+
+.study-ayah-translation {
+  margin-top: 0.2rem;
+  margin-bottom: 0.45rem;
+  font-size: 1.02rem;
+  color: color-mix(in oklab, var(--app-text) 88%, var(--app-text-secondary));
+}
+
+.arabic-ayah *,
+.arabic-ayah {
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+}
+
+.translation-line {
+  font-family: var(--font-inter), Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--app-text-secondary);
+  margin-top: 1rem;
+  max-width: 42rem;
+}
+
+.reader-text-action {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--app-text-secondary);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.reader-text-action:hover {
+  color: var(--app-accent);
+}
+
+.reader-subtle-btn {
+  appearance: none;
+  border: 1px solid color-mix(in oklab, var(--app-border) 80%, transparent);
+  background: color-mix(in oklab, var(--app-card) 92%, transparent);
+  border-radius: 999px;
+  padding: 0.38rem 0.88rem;
+  min-height: 1.9rem;
+  font-size: 0.79rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--app-text-secondary);
+  cursor: pointer;
+}
+
+.reader-subtle-btn:hover {
+  border-color: color-mix(in oklab, var(--app-accent) 32%, var(--app-border));
+  color: var(--app-accent);
+}
+
+.reader-segment-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: color-mix(in oklab, var(--reader-page-bg) 88%, transparent);
+  padding: 3px;
+}
+
+.reader-segment {
+  appearance: none;
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.42rem 0.92rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.reader-segment[data-active="true"] {
+  background: var(--app-accent-muted);
+  color: var(--app-text);
+}
+
+.study-select {
+  border-radius: 999px !important;
+  font-size: 0.72rem !important;
+  font-weight: 500;
+}
+
+.reader-panel {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklab, var(--app-border) 85%, transparent);
+}
+
+.reader-panel-quiet {
+  background: color-mix(in oklab, var(--reader-page-bg) 96%, transparent);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in oklab, var(--app-border) 80%, transparent);
+}
+
+/* Standalone reader actions — separate pills, not one segmented bar */
+.reader-choice-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem 0.75rem;
+}
+
+.reader-choice-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: color-mix(in oklab, var(--reader-page-bg) 94%, transparent);
+  min-height: 2.1rem;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--app-text-secondary);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.reader-choice-btn:hover {
+  border-color: color-mix(in oklab, var(--app-accent) 42%, var(--app-border));
+  color: var(--app-text);
+}
+
+.reader-choice-btn[data-active="true"] {
+  border-color: color-mix(in oklab, var(--app-accent) 52%, var(--app-border));
+  background: var(--app-accent-muted);
+  color: var(--app-text);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--app-accent) 26%, transparent);
+}
+
+/* ── Madīnah fifteen-line mushaf (printed-page look; scoped — does not affect legacy mushaf UIs) ── */
+.madinah-mushaf-scope .mushaf-page-wrapper {
+  width: 100%;
+  min-height: calc(100vh - 140px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: #f3f0e8;
+  padding: 48px 24px 96px;
+  box-sizing: border-box;
+}
+
+.madinah-mushaf-scope .mushaf-page {
+  width: min(92vw, 820px);
+  box-sizing: border-box;
+  background: #fffdf8;
+  color: #111;
+  padding: clamp(32px, 5vw, 64px);
+  border: 1px solid #d8d2c4;
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.madinah-mushaf-scope .mushaf-page-header {
+  flex-shrink: 0;
+  height: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), serif;
+  font-size: 0.8rem;
+  border-bottom: 2px solid #111;
+  padding-bottom: 4px;
+}
+
+.madinah-mushaf-scope .mushaf-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 0 10px;
+}
+
+.madinah-mushaf-scope .mushaf-line {
+  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), Amiri,
+    "Scheherazade New", serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: right;
+  font-size: clamp(1.75rem, 3vw, 2.7rem);
+  line-height: 1.85;
+  white-space: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+.madinah-mushaf-scope .mushaf-line.short {
+  text-align: center;
+  text-align-last: center;
+}
+
+.madinah-mushaf-scope .mushaf-line.blank {
+  text-align: center;
+  text-align-last: center;
+  color: transparent;
+}
+
+.madinah-mushaf-scope .mushaf-page-number {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #444;
+  padding-top: 6px;
 }
 
 .label-eyebrow {
@@ -182,6 +522,43 @@ a,
   animation: study-fade 0.38s ease-out both;
 }
 
+/* Static Mushaf — outer wrapper centers the sheet in the viewport */
+.mushaf-page-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(100dvh - 9rem);
+  box-sizing: border-box;
+}
+
+/* Several mushaf canvases in one scroll (e.g. Khalaf stripes) — one sheet per stripe, no huge gaps */
+.mushaf-stack .mushaf-page-wrapper {
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+/* Responsive “page” chrome: uses most of the width with calm margins */
+.mushaf-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--mushaf-page-max);
+  margin-inline: auto;
+  padding: clamp(2rem, 4.5vw, 2.75rem) clamp(1.25rem, 3.5vw, 1.75rem);
+  background: var(--mushaf-sheet-chrome-bg);
+  color: #111;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, #d6d3c9 85%, var(--app-border));
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1);
+}
+
+:root[data-theme="dark"] .mushaf-container,
+:root[data-theme="green"] .mushaf-container {
+  border-color: color-mix(in oklab, #d6d3c9 35%, var(--app-border));
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.35);
+}
+
 /* Static Mushaf canvas — fifteen fixed rows, printed-sheet proportions */
 .mushaf-print-shell {
   width: 100%;
@@ -192,11 +569,11 @@ a,
   max-width: 100%;
   aspect-ratio: 2 / 3;
   margin: 0 auto;
-  padding: clamp(32px, 7vw, 56px) clamp(18px, 3.5vw, 40px);
-  background: #fff;
+  padding: clamp(1.25rem, 3.5vw, 2.25rem) clamp(0.85rem, 2.2vw, 1.5rem);
+  background: var(--mushaf-sheet-inner-bg);
   color: #111;
-  border: 1px solid #d6d3c9;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -214,8 +591,9 @@ a,
 .mushaf-print-shell .mushaf-line {
   font-family: var(--font-kfgqpc-uthmani), var(--font-amiri), var(--font-arabic),
     serif;
-  font-size: clamp(1.72rem, 2.95vw + 0.35rem, 3.05rem);
-  line-height: 1.88;
+  font-size: clamp(1.375rem, 2.2vw + 0.45rem, 2.25rem);
+  text-align: right;
+  line-height: 2.05;
   overflow: hidden;
   text-overflow: clip;
   font-kerning: normal;
@@ -225,6 +603,13 @@ a,
   align-self: stretch;
   box-sizing: border-box;
   display: block;
+}
+
+/* Optional class for fragmented ayāt markup — inherits sizing from `.mushaf-line` */
+.mushaf-print-shell .mushaf-line .ayah-text {
+  font-size: inherit;
+  line-height: inherit;
+  text-align: inherit;
 }
 
 .mushaf-print-shell .mushaf-line.mushaf-line-distribute {
@@ -314,14 +699,15 @@ a,
   color: var(--accent);
 }
 
-/* Khalaf annotation study mode — inline word spans only (no flex between words) */
+/* Khalaf annotation study mode — inline word spans only (no flex between words).
+   Inherits font-size from `.study-verse-arabic` wrapper (same as plain Arabic in study). */
 .khalaf-coloured-ayah {
   font-family: var(--font-arabic), "Amiri", serif;
   direction: rtl;
   unicode-bidi: isolate;
   text-align: right;
   line-height: 2.4;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: inherit;
   word-spacing: normal;
   letter-spacing: normal;
   white-space: normal;

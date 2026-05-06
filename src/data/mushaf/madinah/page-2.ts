@@ -1,0 +1,24 @@
+/**
+ * Madīnah 15-line mushaf — Quran printed page 2 (sample / hand-aligned).
+ */
+export const mushafPage2 = [
+  "",
+  "",
+  "الٓمٓ ۝١ ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى",
+  "لِّلْمُتَّقِينَ ۝٢ ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ",
+  "وَمِمَّا رَزَقْنَٰهُمْ يُنفِقُونَ ۝٣ وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ",
+  "إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ ۝٤",
+  "أُو۟لَٰٓئِكَ عَلَىٰ هُدًۭى مِّن رَّبِّهِمْ ۖ وَأُو۟لَٰٓئِكَ",
+  "هُمُ ٱلْمُفْلِحُونَ ۝٥",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+] as const satisfies readonly string[];
+
+/** Add 0-based indices here for centred rows (e.g. surah banners) as you refine the facsimile. */
+export const mushafPage2ShortLineIndexes: ReadonlySet<number> = new Set();

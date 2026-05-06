@@ -41,6 +41,8 @@ function mapQfChapterToPayload(ch: {
       name: ch.translatedName.name,
       languageName: ch.translatedName.languageName,
     },
+    revelationPlace: undefined,
+    versesCount: undefined,
   };
 }
 
@@ -86,26 +88,46 @@ async function loadTranslationVersesFromPublicApis(
   chapterId: string
 ): Promise<TranslationVerseRow[]> {
   const id = Number(chapterId);
-  const [arRes, enRes] = await Promise.all([
-    fetch(
-      `https://api.quran.com/api/v4/verses/by_chapter/${id}?words=false&fields=text_uthmani`,
+  const perPage = 50;
+  const arVerses: Array<{
+    id: number;
+    verse_number: number;
+    verse_key: string;
+    text_uthmani?: string;
+  }> = [];
+
+  for (let page = 1; ; page += 1) {
+    const arRes = await fetch(
+      `https://api.quran.com/api/v4/verses/by_chapter/${id}?words=false&fields=text_uthmani&per_page=${perPage}&page=${page}`,
       { cache: "no-store" }
-    ),
-    fetch(`https://api.alquran.cloud/v1/surah/${id}/en.sahih`, {
-      cache: "no-store",
-    }),
-  ]);
-  if (!arRes.ok) {
-    throw new Error(`Quran.com verses by chapter: ${arRes.status}`);
+    );
+    if (!arRes.ok) {
+      throw new Error(`Quran.com verses by chapter: ${arRes.status}`);
+    }
+    const ar = (await arRes.json()) as {
+      verses?: Array<{
+        id: number;
+        verse_number: number;
+        verse_key: string;
+        text_uthmani?: string;
+      }>;
+      pagination?: {
+        current_page?: number;
+        total_pages?: number;
+        next_page?: number | null;
+      };
+    };
+    const chunk = ar.verses ?? [];
+    if (chunk.length === 0) break;
+    arVerses.push(...chunk);
+
+    const next = ar.pagination?.next_page;
+    if (next == null) break;
   }
-  const ar = (await arRes.json()) as {
-    verses?: Array<{
-      id: number;
-      verse_number: number;
-      verse_key: string;
-      text_uthmani?: string;
-    }>;
-  };
+
+  const enRes = await fetch(`https://api.alquran.cloud/v1/surah/${id}/en.sahih`, {
+    cache: "no-store",
+  });
   let ayahs: Array<{ numberInSurah: number; text: string }> = [];
   if (enRes.ok) {
     const en = (await enRes.json()) as {
@@ -113,7 +135,7 @@ async function loadTranslationVersesFromPublicApis(
     };
     ayahs = en.data?.ayahs ?? [];
   }
-  return (ar.verses ?? []).map((v) => {
+  return arVerses.map((v) => {
     const tr = ayahs.find((a) => a.numberInSurah === v.verse_number);
     const plain = tr
       ? tr.text.replace(/<[^>]*>/g, "").trim()
