@@ -182,7 +182,11 @@ export function ReflectionJournalClient() {
               {e.verseArabic || e.verseTranslation ? (
                 <div className="mb-5 space-y-2 rounded-xl border border-app-border bg-[color-mix(in_oklab,var(--app-card)_90%,transparent)] p-4">
                   {e.verseArabic ? (
-                    <p className="font-kfgqpc text-right text-[clamp(1.4rem,2.2vw,1.85rem)] leading-[2.3] text-app-text">
+                    <p
+                      className="font-kfgqpc text-right text-[clamp(1.4rem,2.2vw,1.85rem)] leading-[2.3] text-app-text"
+                      dir="rtl"
+                      lang="ar"
+                    >
                       {e.verseArabic}
                     </p>
                   ) : null}

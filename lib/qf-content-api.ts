@@ -33,8 +33,14 @@ function assertCredentials(): { clientId: string; clientSecret: string } {
   return { clientId, clientSecret };
 }
 
-export async function getQfAccessToken(): Promise<string> {
-  if (cachedToken && cachedToken.expiresAt > Date.now() + 30_000) {
+export async function getQfAccessToken(options?: {
+  forceRefresh?: boolean;
+}): Promise<string> {
+  if (
+    !options?.forceRefresh &&
+    cachedToken &&
+    cachedToken.expiresAt > Date.now() + 30_000
+  ) {
     return cachedToken.value;
   }
   const { clientId, clientSecret } = assertCredentials();
@@ -66,23 +72,15 @@ export async function getQfAccessToken(): Promise<string> {
   return cachedToken.value;
 }
 
-/**
- * GET a path under the content API (path must start with `/content/...`).
- */
-export async function qfContentGet(
-  path: string,
-  query?: Record<string, string | undefined>
+function shouldRefreshToken(res: Response): boolean {
+  return res.status === 401 || res.status === 403;
+}
+
+async function contentFetch(
+  url: URL,
+  clientId: string,
+  token: string
 ): Promise<Response> {
-  const { clientId } = assertCredentials();
-  const token = await getQfAccessToken();
-  const url = new URL(
-    path.startsWith("http") ? path : `${CONTENT_BASE}${path.startsWith("/") ? "" : "/"}${path}`
-  );
-  if (query) {
-    for (const [k, v] of Object.entries(query)) {
-      if (v != null && v !== "") url.searchParams.set(k, v);
-    }
-  }
   return fetch(url, {
     headers: {
       "x-auth-token": token,
@@ -91,6 +89,32 @@ export async function qfContentGet(
     },
     cache: "no-store",
   });
+}
+
+/**
+ * GET a path under the content API (path must start with `/content/...`).
+ */
+export async function qfContentGet(
+  path: string,
+  query?: Record<string, string | undefined>
+): Promise<Response> {
+  const { clientId } = assertCredentials();
+  const url = new URL(
+    path.startsWith("http") ? path : `${CONTENT_BASE}${path.startsWith("/") ? "" : "/"}${path}`
+  );
+  if (query) {
+    for (const [k, v] of Object.entries(query)) {
+      if (v != null && v !== "") url.searchParams.set(k, v);
+    }
+  }
+
+  const token = await getQfAccessToken();
+  const res = await contentFetch(url, clientId, token);
+  if (!shouldRefreshToken(res)) return res;
+
+  cachedToken = null;
+  const freshToken = await getQfAccessToken({ forceRefresh: true });
+  return contentFetch(url, clientId, freshToken);
 }
 
 export type TafsirByAyahPayload = {
@@ -134,4 +158,46 @@ export async function fetchTafsirByAyah(
     resource_name: row.resource_name,
     language_name: row.language_name,
   };
+}
+
+export async function fetchPublicQuranComTafsirByAyah(
+  verseKey: string,
+  resourceId: number
+): Promise<TafsirByAyahPayload | null> {
+  const url = `https://api.quran.com/api/v4/tafsirs/${resourceId}/by_ayah/${encodeURIComponent(
+    verseKey
+  )}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) return null;
+  const data = (await res.json()) as {
+    tafsir?: {
+      text?: string;
+      verse_key?: string;
+      resource_name?: string;
+      language_name?: string;
+    };
+  };
+  const row = data.tafsir;
+  if (!row?.text?.trim()) return null;
+  return {
+    text: row.text,
+    verse_key: row.verse_key ?? verseKey,
+    resource_name: row.resource_name,
+    language_name: row.language_name,
+  };
+}
+
+export async function fetchTafsirByAyahWithFallback(
+  verseKey: string,
+  resourceId: number
+): Promise<TafsirByAyahPayload | null> {
+  try {
+    return await fetchTafsirByAyah(verseKey, resourceId);
+  } catch (error) {
+    console.warn(
+      "QF tafsir fetch failed; trying public Quran.com fallback",
+      error
+    );
+    return fetchPublicQuranComTafsirByAyah(verseKey, resourceId);
+  }
 }

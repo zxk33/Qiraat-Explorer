@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { appendReflectionEntry, type ReflectionJournalEntry } from "@/lib/reflection-storage";
+import { formatSurahTitleWithTransliteration } from "@/lib/surah-title";
 import { FloatingAudioButton } from "@/src/components/audio/floating-audio-button";
 
 const STORAGE_KEY = "slowRead:lastPosition";
@@ -11,6 +12,7 @@ type Chapter = {
   nameSimple: string;
   nameArabic: string;
   versesCount?: number;
+  translatedName?: { name?: string };
 };
 
 type VersePayload = {
@@ -58,6 +60,12 @@ export function SlowReadClient({ chapters }: { chapters: Chapter[] }) {
     () => chapters.find((c) => c.id === chapterId) ?? chapters[0],
     [chapterId, chapters]
   );
+  const selectedChapterTitle = selectedChapter
+    ? formatSurahTitleWithTransliteration({
+        nameSimple: selectedChapter.nameSimple,
+        translatedName: selectedChapter.translatedName?.name,
+      })
+    : "Surah";
   const maxAyah = selectedChapter?.versesCount && selectedChapter.versesCount > 0
     ? selectedChapter.versesCount
     : undefined;
@@ -303,7 +311,11 @@ export function SlowReadClient({ chapters }: { chapters: Chapter[] }) {
         >
           {chapters.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.id}. {c.nameSimple}
+              {c.id}.{" "}
+              {formatSurahTitleWithTransliteration({
+                nameSimple: c.nameSimple,
+                translatedName: c.translatedName?.name,
+              })}
               {c.nameArabic ? ` — ${c.nameArabic}` : ""}
             </option>
           ))}
@@ -312,7 +324,7 @@ export function SlowReadClient({ chapters }: { chapters: Chapter[] }) {
 
       <div className="w-full">
         <p className="mb-4 text-[12px] text-app-muted">
-          {selectedChapter?.nameSimple} · Ayah {ayahNumber}
+          {selectedChapterTitle} · Ayah {ayahNumber}
         </p>
         {loadingVerse ? <p className="text-[14px] text-app-muted">Loading ayah…</p> : null}
         {error ? <p className="text-[14px] text-red-600 dark:text-red-300">{error}</p> : null}
@@ -321,6 +333,7 @@ export function SlowReadClient({ chapters }: { chapters: Chapter[] }) {
             {wordAudios.length > 0 ? (
               <p
                 dir="rtl"
+                lang="ar"
                 className="text-right"
                 style={{
                   fontSize: "clamp(2.7rem, 5.8vw, 4.6rem)",
@@ -330,7 +343,12 @@ export function SlowReadClient({ chapters }: { chapters: Chapter[] }) {
                 {wordAudios.map((word, idx) => {
                   const showSpacer = idx < wordAudios.length - 1;
                   return word.charType === "word" ? (
-                    <span key={word.id} style={{ direction: "rtl", unicodeBidi: "isolate" }}>
+                    <span
+                      key={word.id}
+                      dir="rtl"
+                      lang="ar"
+                      style={{ direction: "rtl", unicodeBidi: "isolate" }}
+                    >
                       <button
                         type="button"
                         onClick={() => void playWordAudio(word)}
@@ -355,7 +373,12 @@ export function SlowReadClient({ chapters }: { chapters: Chapter[] }) {
                       {showSpacer ? <span aria-hidden>{"\u00A0"}</span> : null}
                     </span>
                   ) : (
-                    <span key={word.id} style={{ direction: "rtl", unicodeBidi: "isolate" }}>
+                    <span
+                      key={word.id}
+                      dir="rtl"
+                      lang="ar"
+                      style={{ direction: "rtl", unicodeBidi: "isolate" }}
+                    >
                       <span className="font-kfgqpc text-app-text" aria-hidden>
                         {word.text}
                       </span>
@@ -367,6 +390,8 @@ export function SlowReadClient({ chapters }: { chapters: Chapter[] }) {
             ) : (
               <p
                 className="font-kfgqpc text-right text-app-text"
+                dir="rtl"
+                lang="ar"
                 style={{
                   fontSize: "clamp(2.7rem, 5.8vw, 4.6rem)",
                   lineHeight: 2,

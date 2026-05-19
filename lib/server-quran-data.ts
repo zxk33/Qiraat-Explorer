@@ -46,6 +46,13 @@ function mapQfChapterToPayload(ch: {
   };
 }
 
+function timeoutSignal(ms = 8_000): AbortSignal | undefined {
+  if (typeof AbortSignal === "undefined" || !AbortSignal.timeout) {
+    return undefined;
+  }
+  return AbortSignal.timeout(ms);
+}
+
 export async function loadChaptersList(): Promise<ChapterPayload[]> {
   try {
     return await fetchChaptersFromQuranCom();
@@ -99,7 +106,7 @@ async function loadTranslationVersesFromPublicApis(
   for (let page = 1; ; page += 1) {
     const arRes = await fetch(
       `https://api.quran.com/api/v4/verses/by_chapter/${id}?words=false&fields=text_uthmani&per_page=${perPage}&page=${page}`,
-      { cache: "no-store" }
+      { cache: "no-store", signal: timeoutSignal() }
     );
     if (!arRes.ok) {
       throw new Error(`Quran.com verses by chapter: ${arRes.status}`);
@@ -125,9 +132,10 @@ async function loadTranslationVersesFromPublicApis(
     if (next == null) break;
   }
 
-  const enRes = await fetch(`https://api.alquran.cloud/v1/surah/${id}/en.sahih`, {
-    cache: "no-store",
-  });
+  const enRes = await fetch(
+    `https://api.alquran.cloud/v1/surah/${id}/en.sahih`,
+    { cache: "no-store", signal: timeoutSignal() }
+  );
   let ayahs: Array<{ numberInSurah: number; text: string }> = [];
   if (enRes.ok) {
     const en = (await enRes.json()) as {

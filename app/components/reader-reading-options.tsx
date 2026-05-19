@@ -36,70 +36,58 @@ export function ReaderReadingOptions() {
       p.delete("arabicOnly");
     });
   };
-
-  const baseBtnStyle = {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "36px",
-    padding: "0.55rem 1.1rem",
-    borderRadius: "999px",
+  const switcherStyle = {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(92px, 1fr))",
+    width: "min(100%, 280px)",
+    gap: "4px",
+    padding: "4px",
     border: "1px solid var(--app-border)",
-    fontSize: "13px",
-    fontWeight: 600,
-    lineHeight: 1,
-    whiteSpace: "nowrap" as const,
-    cursor: "pointer",
-    transition: "all 150ms ease",
+    borderRadius: "8px",
+    background: "color-mix(in oklab, var(--app-card) 82%, transparent)",
   };
-
-  const activeBtnStyle = {
-    borderColor: "color-mix(in oklab, var(--app-accent) 52%, var(--app-border))",
-    background: "var(--app-accent-muted)",
-    color: "var(--app-text)",
-    boxShadow:
-      "0 0 0 1px color-mix(in oklab, var(--app-accent) 26%, transparent)",
-  };
-
-  const idleBtnStyle = {
-    borderColor: "var(--app-border)",
-    background: "var(--app-card)",
+  const buttonStyle = {
+    appearance: "none" as const,
+    minHeight: "40px",
+    border: 0,
+    borderRadius: "6px",
+    background: "transparent",
     color: "var(--app-text-secondary)",
+    cursor: "pointer",
+    fontSize: "13px",
+    fontWeight: 700,
+    lineHeight: 1,
+  };
+  const activeStyle = {
+    background: "var(--app-card-elevated)",
+    color: "var(--app-text)",
+    boxShadow: "0 1px 8px rgba(0, 0, 0, 0.14)",
   };
 
   return (
     <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "0.75rem",
-      }}
+      className="reader-view-switcher"
       role="toolbar"
       aria-label="Reading options"
+      style={switcherStyle}
     >
       <button
         type="button"
-        style={{
-          ...baseBtnStyle,
-          ...(isMushaf ? activeBtnStyle : idleBtnStyle),
-        }}
+        className="reader-view-button"
         data-active={isMushaf}
         aria-pressed={isMushaf}
         onClick={onMushaf}
+        style={{ ...buttonStyle, ...(isMushaf ? activeStyle : null) }}
       >
         Mushaf
       </button>
       <button
         type="button"
-        style={{
-          ...baseBtnStyle,
-          ...(!isMushaf ? activeBtnStyle : idleBtnStyle),
-        }}
+        className="reader-view-button"
         data-active={!isMushaf}
         aria-pressed={!isMushaf}
         onClick={onStudy}
+        style={{ ...buttonStyle, ...(!isMushaf ? activeStyle : null) }}
       >
         Study
       </button>

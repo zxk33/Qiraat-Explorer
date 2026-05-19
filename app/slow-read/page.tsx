@@ -7,6 +7,7 @@ type ChapterRow = {
   nameSimple: string;
   nameArabic: string;
   versesCount?: number;
+  translatedName?: { name?: string };
 };
 
 function fallbackChapters(): ChapterRow[] {
@@ -15,6 +16,7 @@ function fallbackChapters(): ChapterRow[] {
     nameSimple: `Surah ${i + 1}`,
     nameArabic: "",
     versesCount: undefined,
+    translatedName: { name: `Surah ${i + 1}` },
   }));
 }
 
@@ -26,6 +28,7 @@ async function getChapters(): Promise<ChapterRow[]> {
       nameSimple: c.nameSimple,
       nameArabic: c.nameArabic,
       versesCount: c.versesCount,
+      translatedName: c.translatedName,
     }));
   } catch {
     return fallbackChapters();

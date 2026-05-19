@@ -41,6 +41,7 @@ export function QiraatComparisonPanel() {
             <div
               className={`arabic-text mb-10 text-[1.95rem] text-app-text md:text-[2.2rem]`}
               dir="rtl"
+              lang="ar"
             >
               <span className={reading.className}>{reading.arabic}</span>
             </div>

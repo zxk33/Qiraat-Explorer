@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidVerseKey } from "@quranjs/api";
-import { fetchTafsirByAyah } from "@/lib/qf-content-api";
+import { fetchTafsirByAyahWithFallback } from "@/lib/qf-content-api";
 import { getTafsirResourceId } from "@/lib/tafsir-resource";
 import { loadChapterById } from "@/lib/server-quran-data";
+import { formatSurahTitleWithTransliteration } from "@/lib/surah-title";
 
 async function getChapterName(chapterId: number): Promise<string | undefined> {
   try {
     const c = await loadChapterById(String(chapterId));
-    return c.nameSimple;
+    return formatSurahTitleWithTransliteration({
+      nameSimple: c.nameSimple,
+      translatedName: c.translatedName?.name,
+    });
   } catch {
     return undefined;
   }
@@ -33,7 +37,7 @@ export default async function TafsirFullPage({
     colon > 0 ? parseInt(verseKey.slice(colon + 1), 10) : NaN;
 
   const [row, surahName] = await Promise.all([
-    fetchTafsirByAyah(verseKey, getTafsirResourceId()),
+    fetchTafsirByAyahWithFallback(verseKey, getTafsirResourceId()),
     Number.isFinite(chapterId)
       ? getChapterName(chapterId)
       : Promise.resolve(undefined),

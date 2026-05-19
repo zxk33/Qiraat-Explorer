@@ -2,11 +2,14 @@
   "name": "qiraat-explorer",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "clean": "rm -rf .next",
     "dev": "WATCHPACK_POLLING=true WATCHPACK_POLLING_INTERVAL=1000 next dev --webpack -H 127.0.0.1 -p 3000",
     "dev:clean": "npm run clean && WATCHPACK_POLLING=true WATCHPACK_POLLING_INTERVAL=1000 next dev --webpack -H 127.0.0.1 -p 3000",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "gen:mushaf": "npx --yes tsx scripts/generate-mushaf-pages.ts",

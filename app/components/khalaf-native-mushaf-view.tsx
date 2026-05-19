@@ -5,6 +5,7 @@ import { MushafPage } from "@/src/components/mushaf-page";
 import { loadKhalafMushafForSurahChapter } from "@/lib/khalaf-mushaf-html";
 import type { ChapterPayload } from "@/lib/quran-com-public";
 import { normalizeMushafPagesFromChapter } from "@/lib/surah-mushaf-page-fallback";
+import { formatSurahTitleWithTransliteration } from "@/lib/surah-title";
 
 export async function KhalafNativeMushafView({
   surahId,
@@ -31,11 +32,16 @@ export async function KhalafNativeMushafView({
   const anyStatic = stripes.some((r) => r.source === "static");
   const surahPickerOptions = chapters.map((c) => ({
     id: c.id,
-    nameSimple: c.nameSimple,
+    nameSimple: formatSurahTitleWithTransliteration({
+      nameSimple: c.nameSimple,
+      translatedName: c.translatedName?.name,
+    }),
   }));
 
-  const label =
-    chapter.translatedName?.name?.trim() || chapter.nameSimple;
+  const label = formatSurahTitleWithTransliteration({
+    nameSimple: chapter.nameSimple,
+    translatedName: chapter.translatedName?.name,
+  });
 
   return (
     <div className="w-full min-w-0">

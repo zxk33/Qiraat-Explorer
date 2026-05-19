@@ -8,14 +8,17 @@ import {
   type MushafLineToken,
 } from "@/lib/mushaf-lines";
 import { getKhalafWordOverride, khalafCategoryClass } from "@/lib/khalaf-an-hamzah";
+import { getWarshWordOverride, warshCategoryClass } from "@/lib/warsh";
 import { toEasternArabicNumerals } from "@/lib/eastern-arabic-numerals";
 import { sanitizeArabicDisplay } from "@/lib/sanitize-arabic-display";
 import { getStaticMushafPageLines } from "@/src/data/mushaf/registry";
 
-export type KhalafMushafLinesResult =
+export type AnnotatedMushafLinesResult =
   | { linesHtml: readonly string[]; source: "live" }
   | { linesHtml: readonly string[]; source: "static" }
   | { linesHtml: null; source: "missing" };
+
+export type KhalafMushafLinesResult = AnnotatedMushafLinesResult;
 
 function escapeHtml(s: string): string {
   return s
@@ -25,7 +28,7 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Local Khalaf markup only — strip risky patterns before `dangerouslySetInnerHTML`. */
+/** Local qirāʾah markup only — strip risky patterns before `dangerouslySetInnerHTML`. */
 function sanitizeOverrideHtml(html: string): string {
   return html
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
@@ -40,25 +43,40 @@ function overrideLookupKey(wordKey: string): string | null {
   return null;
 }
 
-function tokenToHtml(token: MushafLineToken): string {
+function tokenToHtml(
+  token: MushafLineToken,
+  riwayah: "khalaf" | "warsh"
+): string {
   if (token.ayahEndVerseNumber != null) {
-    const inner = `\u06DD${toEasternArabicNumerals(String(token.ayahEndVerseNumber))}`;
-    return escapeHtml(inner);
+    const inner = toEasternArabicNumerals(String(token.ayahEndVerseNumber));
+    return `<span class="annotated-ayah-medallion" aria-label="آية ${escapeHtml(
+      inner
+    )}">${escapeHtml(inner)}</span>`;
   }
   const rawText = sanitizeArabicDisplay(token.text);
   const safeText = escapeHtml(rawText);
   const lookup = overrideLookupKey(token.wordKey);
-  const o = lookup ? getKhalafWordOverride(lookup) : null;
+  if (!lookup) return safeText;
+
+  if (riwayah === "khalaf") {
+    const o = getKhalafWordOverride(lookup);
+    if (!o) return safeText;
+    const html = o.khalafHtml?.trim();
+    if (html) return sanitizeOverrideHtml(html);
+    const inner = o.khalafText
+      ? escapeHtml(sanitizeArabicDisplay(o.khalafText))
+      : safeText;
+    return `<span class="${khalafCategoryClass(o.category)}">${inner}</span>`;
+  }
+
+  const o = getWarshWordOverride(lookup);
   if (!o) return safeText;
-
-  const html = o.khalafHtml?.trim();
+  const html = o.warshHtml?.trim();
   if (html) return sanitizeOverrideHtml(html);
-
-  const cls = khalafCategoryClass(o.category);
-  const inner = o.khalafText
-    ? escapeHtml(sanitizeArabicDisplay(o.khalafText))
+  const inner = o.warshText
+    ? escapeHtml(sanitizeArabicDisplay(o.warshText))
     : safeText;
-  return `<span class="${cls}">${inner}</span>`;
+  return `<span class="${warshCategoryClass(o.category)}">${inner}</span>`;
 }
 
 /** Mirrors `MushafPage`: flex gutters between token fragments for full mushaf width. */
@@ -80,8 +98,11 @@ function mushafDistributedRowHtml(fragmentHtmlParts: readonly string[]): string 
   return out;
 }
 
-function lineTokensToHtmlLine(tokens: MushafLineToken[]): string {
-  return mushafDistributedRowHtml(tokens.map(tokenToHtml));
+function lineTokensToHtmlLine(
+  tokens: MushafLineToken[],
+  riwayah: "khalaf" | "warsh"
+): string {
+  return mushafDistributedRowHtml(tokens.map((token) => tokenToHtml(token, riwayah)));
 }
 
 function plainLineToDistributedHtml(line: string): string {
@@ -91,14 +112,15 @@ function plainLineToDistributedHtml(line: string): string {
   return mushafDistributedRowHtml(parts);
 }
 
-export async function getKhalafMushafLinesHtml(
-  pageNum: number
-): Promise<KhalafMushafLinesResult> {
+async function getAnnotatedMushafLinesHtml(
+  pageNum: number,
+  riwayah: "khalaf" | "warsh"
+): Promise<AnnotatedMushafLinesResult> {
   try {
     const verses = await fetchAllVersesByPageFromQuranCom(pageNum);
     const { lineTokens } = buildMushafLinesAndTokensFromVerses(verses);
     return {
-      linesHtml: lineTokens.map(lineTokensToHtmlLine),
+      linesHtml: lineTokens.map((tokens) => lineTokensToHtmlLine(tokens, riwayah)),
       source: "live",
     };
   } catch {
@@ -109,6 +131,18 @@ export async function getKhalafMushafLinesHtml(
     const linesHtml = staticLines.map((line) => plainLineToDistributedHtml(line));
     return { linesHtml, source: "static" };
   }
+}
+
+export async function getKhalafMushafLinesHtml(
+  pageNum: number
+): Promise<KhalafMushafLinesResult> {
+  return getAnnotatedMushafLinesHtml(pageNum, "khalaf");
+}
+
+export async function getWarshMushafLinesHtml(
+  pageNum: number
+): Promise<AnnotatedMushafLinesResult> {
+  return getAnnotatedMushafLinesHtml(pageNum, "warsh");
 }
 
 /** One mushaf stripe row keyed by Quran page inside a surah. */

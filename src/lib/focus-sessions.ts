@@ -211,7 +211,7 @@ export function getCurrentStreak(reference = new Date()): FocusStreakStats {
   let current = 0;
   if (minutesByDay.has(todayKey)) {
     current = 1;
-    let probe = new Date(reference);
+    const probe = new Date(reference);
     while (true) {
       probe.setDate(probe.getDate() - 1);
       const k = normalizeDayKey(probe);
@@ -220,7 +220,7 @@ export function getCurrentStreak(reference = new Date()): FocusStreakStats {
     }
   } else if (minutesByDay.has(yesterdayKey)) {
     current = 1;
-    let probe = new Date(yesterday);
+    const probe = new Date(yesterday);
     while (true) {
       probe.setDate(probe.getDate() - 1);
       const k = normalizeDayKey(probe);

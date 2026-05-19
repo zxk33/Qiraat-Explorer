@@ -51,7 +51,7 @@ export function AyahEndMedallion({
           className={`absolute ${inset} rounded-full border border-app-purple/30`}
           aria-hidden
         />
-        <span className={digitClass} dir="rtl">
+        <span className={digitClass} dir="rtl" lang="ar">
           {eastern}
         </span>
       </span>

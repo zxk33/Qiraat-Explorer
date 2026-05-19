@@ -1,13 +1,27 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { MushafPrintedNav } from "@/app/components/mushaf-printed-nav";
+import { MushafRiwayahSelect } from "@/app/components/mushaf-riwayah-select";
+import { MushafSurahSelect } from "@/app/components/mushaf-surah-select";
 import { ReaderAyah } from "@/app/components/reader-ayah";
 import { ReaderReadingOptions } from "@/app/components/reader-reading-options";
+import { SurahAudioButton } from "@/app/components/surah-audio-button";
 import { FloatingAudioButton } from "@/src/components/audio/floating-audio-button";
 import { formatTranslationText } from "@/lib/format-translation";
+import {
+  getKhalafMushafLinesHtml,
+  getWarshMushafLinesHtml,
+} from "@/lib/khalaf-mushaf-html";
+import { fetchQcfV2MushafPageFromQuranCom } from "@/lib/quran-com-public";
+import {
+  getMushafRiwayahLabel,
+  parseMushafRiwayah,
+} from "@/lib/riwayah-options";
 import { sanitizeArabicDisplay } from "@/lib/sanitize-arabic-display";
+import { formatSurahTitleWithTransliteration } from "@/lib/surah-title";
 import {
   loadChapterById,
+  loadChaptersList,
   loadTranslationVersesForChapter,
   type TranslationVerseRow,
 } from "@/lib/server-quran-data";
@@ -59,6 +73,33 @@ async function getChapter(id: string): Promise<ChapterDetail> {
   }
 }
 
+async function getMushafSurahOptions() {
+  try {
+    const rows = await loadChaptersList();
+    return rows.map((c) => {
+      const [startPage] = getMushafPageBoundsForSurah(c.id);
+      return {
+        id: c.id,
+        name: c.translatedName?.name?.trim() || c.nameSimple,
+        transliteration: c.nameSimple,
+        arabicName: c.nameArabic,
+        startPage,
+      };
+    });
+  } catch {
+    return Array.from({ length: 114 }, (_, i) => {
+      const id = i + 1;
+      const [startPage] = getMushafPageBoundsForSurah(id);
+      return {
+        id,
+        name: `Surah ${id}`,
+        arabicName: "",
+        startPage,
+      };
+    });
+  }
+}
+
 function formatRev(s?: string): string | null {
   const t = s?.trim();
   if (!t) return null;
@@ -72,6 +113,19 @@ function parseMushafPrintedPage(raw?: string | string[]): number {
   return Math.min(MADINAH_MAX_PAGE, Math.max(MADINAH_MIN_PAGE, n));
 }
 
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  fallback: T
+): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => {
+      setTimeout(() => resolve(fallback), ms);
+    }),
+  ]);
+}
+
 export default async function ChapterPage({
   params,
   searchParams,
@@ -80,6 +134,7 @@ export default async function ChapterPage({
   searchParams: Promise<{
     mode?: string;
     mushafPage?: string;
+    riwayah?: string;
   }>;
 }) {
   const { id } = await params;
@@ -87,45 +142,124 @@ export default async function ChapterPage({
 
   const isMushaf = sp.mode === "mushaf";
   const mushafPrintedPage = parseMushafPrintedPage(sp.mushafPage);
+  const riwayah = parseMushafRiwayah(sp.riwayah);
+  const riwayahLabel = getMushafRiwayahLabel(riwayah);
+  const isKhalafAnnotatedPage =
+    isMushaf && riwayah === "khalaf" && mushafPrintedPage === 1;
+  const isWarshAnnotatedPage =
+    isMushaf &&
+    riwayah === "warsh" &&
+    (mushafPrintedPage === 1 ||
+      mushafPrintedPage === 591 ||
+      mushafPrintedPage === 592);
+  const isAnnotatedRiwayahPage =
+    isKhalafAnnotatedPage || isWarshAnnotatedPage;
 
   const mushafPayload = isMushaf
     ? getMadinahMushafPage(mushafPrintedPage)
     : null;
+  const qcfLinesPromise = isMushaf && !isAnnotatedRiwayahPage
+    ? withTimeout(
+        fetchQcfV2MushafPageFromQuranCom(mushafPrintedPage).catch(() => null),
+        2200,
+        null
+      )
+    : Promise.resolve(null);
+  const khalafHtmlLinesPromise =
+    isKhalafAnnotatedPage
+      ? withTimeout(
+          getKhalafMushafLinesHtml(mushafPrintedPage)
+            .then((r) => r.linesHtml)
+            .catch(() => null),
+          2200,
+          null
+        )
+      : Promise.resolve(null);
+  const warshHtmlLinesPromise =
+    isWarshAnnotatedPage
+      ? withTimeout(
+          getWarshMushafLinesHtml(mushafPrintedPage)
+            .then((r) => r.linesHtml)
+            .catch(() => null),
+          2200,
+          null
+        )
+      : Promise.resolve(null);
 
-  const [chapter, verses] = await Promise.all([
+  const [
+    chapter,
+    verses,
+    mushafSurahOptions,
+    qcfLines,
+    khalafHtmlLines,
+    warshHtmlLines,
+  ] = await Promise.all([
     getChapter(id),
     isMushaf ? Promise.resolve([] as Verse[]) : loadTranslationVersesForChapter(id),
+    isMushaf ? getMushafSurahOptions() : Promise.resolve([]),
+    qcfLinesPromise,
+    khalafHtmlLinesPromise,
+    warshHtmlLinesPromise,
   ]);
 
   const subLabel =
-    chapter.translatedName?.name?.trim() || chapter.nameSimple;
+    formatSurahTitleWithTransliteration({
+      nameSimple: chapter.nameSimple,
+      translatedName: chapter.translatedName?.name,
+    });
   const rev = formatRev(chapter.revelationPlace);
   const versesCount =
     chapter.versesCount ?? (verses.length > 0 ? verses.length : null);
+  const annotatedHtmlLines = khalafHtmlLines ?? warshHtmlLines;
 
   const nextHref =
     chapter.id < 114 ? `/read/${chapter.id + 1}` : null;
 
   if (isMushaf) {
     return (
-      <div className="min-h-screen">
+      <div
+        className="min-h-screen bg-[var(--mushaf-reader-bg)]"
+        style={{ background: "var(--mushaf-reader-bg)" }}
+      >
         <div
-          className="sticky top-[64px] z-30 border-b border-app-border/70 bg-[color-mix(in_oklab,var(--background)_94%,transparent)] px-4 py-2.5 backdrop-blur-md md:px-8"
-          style={{ borderBottomWidth: "1px", paddingTop: "10px", paddingBottom: "10px" }}
+          className="mushaf-reading-toolbar"
+          style={{
+            position: "sticky",
+            top: "56px",
+            zIndex: 30,
+            borderBottom: "1px solid var(--app-border)",
+            background: "color-mix(in oklab, var(--background) 92%, transparent)",
+            padding: "0.5rem 1rem",
+            backdropFilter: "blur(18px)",
+          }}
         >
           <div
-            className="mx-auto flex w-full max-w-[860px] flex-col items-center gap-2"
-            style={{ maxWidth: "860px", rowGap: "8px" }}
+            className="mushaf-reading-toolbar-inner"
+            style={{
+              display: "flex",
+              width: "min(100%, 720px)",
+              marginInline: "auto",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "0.5rem",
+            }}
           >
-            <div className="flex w-full items-center justify-start" style={{ minHeight: "20px" }}>
-              <Link
-                href="/read"
-                className="reader-text-action text-[13px] text-app-muted hover:text-app-accent"
-                style={{ fontSize: "13px" }}
-              >
-                ← Surahs
-              </Link>
+            <div
+              className="grid w-full grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+              style={{ display: "grid", alignItems: "center", gap: "0.5rem", width: "100%" }}
+            >
+              <MushafSurahSelect
+                currentId={chapter.id}
+                options={mushafSurahOptions}
+              />
+              <MushafRiwayahSelect currentRiwayah={riwayah} />
+              <p className="font-mono text-[12px] tabular-nums text-app-muted">
+                {mushafPrintedPage} / {MADINAH_MAX_PAGE}
+              </p>
             </div>
+            <p className="text-center text-[11px] font-medium text-app-muted">
+              {riwayahLabel}
+            </p>
             <Suspense fallback={null}>
               <ReaderReadingOptions />
             </Suspense>
@@ -143,6 +277,17 @@ export default async function ChapterPage({
         ) : (
           <MushafPrintedPage
             lines={mushafPayload.lines}
+            qcfLines={annotatedHtmlLines ? undefined : qcfLines ?? undefined}
+            htmlLines={annotatedHtmlLines ?? undefined}
+            surahArabicName={chapter.nameArabic}
+            surahEnglishName={subLabel}
+            showKhalafKey={riwayah === "khalaf" && mushafPrintedPage === 1}
+            showWarshKey={
+              riwayah === "warsh" &&
+              (mushafPrintedPage === 1 ||
+                mushafPrintedPage === 591 ||
+                mushafPrintedPage === 592)
+            }
             shortLineIndexes={mushafPayload.shortLineIndexes}
             pageNumber={mushafPrintedPage}
           />
@@ -159,13 +304,13 @@ export default async function ChapterPage({
             href="/read"
             className="reader-text-action text-[13px] text-app-muted hover:text-app-accent"
           >
-            ← Surahs
+            ← Browse surahs and juz
           </Link>
         </div>
 
         <header className="mb-10 text-center">
           <h1 className="font-reading text-2xl font-semibold tracking-tight text-app-text sm:text-3xl">
-            {chapter.nameSimple}
+            {subLabel}
           </h1>
           {chapter.nameArabic ? (
             <p
@@ -191,15 +336,22 @@ export default async function ChapterPage({
             </p>
           )}
 
-          {subLabel !== chapter.nameSimple ? (
-            <p className="mt-4 text-[13px] text-app-muted">{subLabel}</p>
-          ) : null}
+          <p className="mt-4 text-[13px] text-app-muted">
+            Surah {chapter.id}
+          </p>
         </header>
 
         <div className="mb-10 flex justify-center">
           <Suspense fallback={null}>
             <ReaderReadingOptions />
           </Suspense>
+        </div>
+
+        <div className="mb-8">
+          <SurahAudioButton
+            chapterId={chapter.id}
+            chapterName={subLabel}
+          />
         </div>
 
         <div className="mb-8 flex justify-center">

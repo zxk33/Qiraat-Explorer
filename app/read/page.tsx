@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { SurahIndexClient } from "@/app/components/surah-index-client";
 import { loadChaptersList } from "@/lib/server-quran-data";
+import { formatSurahTitleWithTransliteration } from "@/lib/surah-title";
 
 type Chapter = {
   id: number;
@@ -44,37 +44,23 @@ export default async function ReadPage() {
     nameSimple: c.nameSimple,
     nameArabic: c.nameArabic,
     versesCount: c.versesCount,
-    label: c.translatedName?.name?.trim() || c.nameSimple,
+    label: formatSurahTitleWithTransliteration({
+      nameSimple: c.nameSimple,
+      translatedName: c.translatedName?.name,
+    }),
   }));
 
   return (
-    <main className="mx-auto max-w-[820px] px-5 pb-20 pt-12 md:px-8 md:pt-16">
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-12 text-[13px] text-app-muted"
-      >
-        <Link href="/" className="transition hover:text-app-accent">
-          Home
-        </Link>
-        <span className="mx-2 opacity-35" aria-hidden>
-          /
-        </span>
-        <span className="text-app-text">Read</span>
-      </nav>
-
-      <header className="mb-12 md:mb-16">
-        <h1 className="font-reading text-[1.875rem] font-semibold tracking-tight text-app-text md:text-[2rem]">
-          Surahs
-        </h1>
-        <p className="mt-4 max-w-md text-[15px] leading-7 text-app-muted">
-          {chapters.length} chapters. Tap a row to continue reading where you left off—your verses load with optional translation alongside.
-        </p>
-        <Link
-          href="/focus?autostart=reading"
-          className="mt-5 inline-flex rounded-full border border-app-border bg-app-card px-4 py-1.5 text-[12px] font-medium text-app-muted transition hover:border-app-accent/45 hover:text-app-accent"
-        >
-          Start Focus Session
-        </Link>
+    <main className="mx-auto w-full max-w-[720px] px-4 pb-20 pt-8 sm:px-6 md:pt-12">
+      <header className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <p className="mb-1 text-[12px] font-medium text-app-muted tabular-nums">
+            {chapters.length} surahs · 30 juz
+          </p>
+          <h1 className="font-reading text-[2rem] font-semibold tracking-tight text-app-text">
+            Browse the Qurʼān
+          </h1>
+        </div>
       </header>
 
       <SurahIndexClient chapters={rows} />

@@ -82,11 +82,6 @@ export function ReaderVersePanels({
     if (found?.text) setJournalNote(found.text);
   }, [verseKey]);
 
-  function toggle(panel: Exclude<OpenPanel, null>) {
-    setOpenPanel((p) => (p === panel ? null : panel));
-    setSaveHint(null);
-  }
-
   async function openTafsir() {
     if (openPanel === "tafsir") {
       setOpenPanel(null);

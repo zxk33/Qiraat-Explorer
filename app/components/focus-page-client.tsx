@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   endFocusSession,
   getActiveSessionElapsedSeconds,
@@ -21,6 +21,32 @@ const SESSION_TYPES: ReadonlyArray<{ id: FocusType; label: string }> = [
   { id: "memorising", label: "Memorising" },
   { id: "reflection", label: "Reflection" },
 ];
+
+let focusClockVersion = 0;
+const focusClockListeners = new Set<() => void>();
+
+function emitFocusClock() {
+  focusClockVersion += 1;
+  focusClockListeners.forEach((listener) => listener());
+}
+
+function subscribeFocusClock(listener: () => void) {
+  focusClockListeners.add(listener);
+  window.queueMicrotask(emitFocusClock);
+  const id = window.setInterval(emitFocusClock, 1000);
+  return () => {
+    focusClockListeners.delete(listener);
+    window.clearInterval(id);
+  };
+}
+
+function getFocusClockSnapshot() {
+  return focusClockVersion;
+}
+
+function getServerFocusClockSnapshot() {
+  return 0;
+}
 
 function formatTimer(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
@@ -72,70 +98,68 @@ export function FocusPageClient({
   const [selectedType, setSelectedType] = useState<FocusType>(
     autoStartType ?? "reading"
   );
-  const [activeSession, setActiveSession] = useState(getCurrentActiveSession());
-  const [elapsedSeconds, setElapsedSeconds] = useState(getActiveSessionElapsedSeconds());
   const [completionMessage, setCompletionMessage] = useState<string | null>(null);
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTick((n) => n + 1), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    const active = getCurrentActiveSession();
-    setActiveSession(active);
-    setElapsedSeconds(getActiveSessionElapsedSeconds());
-  }, [tick]);
+  const focusClock = useSyncExternalStore(
+    subscribeFocusClock,
+    getFocusClockSnapshot,
+    getServerFocusClockSnapshot
+  );
+  const isHydrated = focusClock > 0;
 
   useEffect(() => {
     if (!autoStartType) return;
-    const next = startFocusSession(autoStartType);
-    setSelectedType(autoStartType);
-    setActiveSession(next);
-    setElapsedSeconds(getActiveSessionElapsedSeconds());
+    window.queueMicrotask(() => {
+      startFocusSession(autoStartType);
+      setSelectedType(autoStartType);
+      emitFocusClock();
+    });
   }, [autoStartType]);
 
-  const stats = useMemo(() => {
-    const streak = getCurrentStreak();
-    const todayMinutes = getTodayMinutes();
-    const weeklyRows = getWeeklyMinutes();
-    const weeklyTotal = Math.round(weeklyRows.reduce((sum, r) => sum + r.minutes, 0));
-    const recents = getRecentSessions(20);
-    return { streak, todayMinutes, weeklyRows, weeklyTotal, recents };
-  }, [tick, completionMessage]);
+  const activeSnapshot = isHydrated ? getCurrentActiveSession() : null;
+  const elapsedSeconds = isHydrated ? getActiveSessionElapsedSeconds() : 0;
 
-  const recentGroups = useMemo(
-    () => groupRecentSessions(stats.recents),
-    [stats.recents]
-  );
+  const weeklyRows = isHydrated ? getWeeklyMinutes() : [];
+  const stats = {
+    streak: isHydrated
+      ? getCurrentStreak()
+      : { currentStreak: 0, bestStreak: 0, totalMinutes: 0, totalSessions: 0 },
+    todayMinutes: isHydrated ? getTodayMinutes() : 0,
+    weeklyRows,
+    weeklyTotal: Math.round(
+      weeklyRows.reduce((sum, r) => sum + r.minutes, 0)
+    ),
+    recents: isHydrated ? getRecentSessions(20) : [],
+  };
 
-  const running = !!activeSession && !activeSession.isPaused;
-  const timerValue = activeSession ? elapsedSeconds : 0;
+  const recentGroups = groupRecentSessions(stats.recents);
+
+  const running = !!activeSnapshot && !activeSnapshot.isPaused;
+  const timerValue = activeSnapshot ? elapsedSeconds : 0;
+
+  function refreshFocusState() {
+    emitFocusClock();
+  }
 
   function onStart() {
-    const next = startFocusSession(selectedType);
-    setActiveSession(next);
-    setElapsedSeconds(getActiveSessionElapsedSeconds());
+    startFocusSession(selectedType);
+    refreshFocusState();
     setCompletionMessage(null);
   }
 
   function onPauseResume() {
-    if (!activeSession) return;
-    const next = activeSession.isPaused ? resumeFocusSession() : pauseFocusSession();
-    setActiveSession(next);
-    setElapsedSeconds(getActiveSessionElapsedSeconds());
+    if (!activeSnapshot) return;
+    if (activeSnapshot.isPaused) resumeFocusSession();
+    else pauseFocusSession();
+    refreshFocusState();
   }
 
   function onEnd() {
     const ended = endFocusSession();
-    setActiveSession(null);
-    setElapsedSeconds(0);
+    refreshFocusState();
     if (ended) {
       const mins = Math.max(1, Math.round(ended.durationSeconds / 60));
       setCompletionMessage(`You spent ${mins} minutes with the Qur’an today.`);
     }
-    setTick((n) => n + 1);
   }
 
   return (
@@ -180,7 +204,7 @@ export function FocusPageClient({
           </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            {!activeSession ? (
+            {!activeSnapshot ? (
               <button
                 type="button"
                 onClick={onStart}

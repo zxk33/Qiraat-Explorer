@@ -1,13 +1,28 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "UthmanicHafs";
+  src:
+    url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2")
+      format("woff2"),
+    url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf")
+      format("truetype");
+  font-display: swap;
+}
+
 /* ── Qur’an reader palette (calm · premium) ── */
 :root {
   --study-max: 720px;
   --reader-max: min(1050px, 100%);
   --mushaf-page-max: 900px;
   --study-float-pad: 4rem;
-  --mushaf-sheet-chrome-bg: #ffffff;
-  --mushaf-sheet-inner-bg: transparent;
+  --mushaf-reader-bg: #f3efe7;
+  --mushaf-sheet-chrome-bg: #f7f3eb;
+  --mushaf-sheet-inner-bg: #fffdf7;
+  --mushaf-sheet-text: #15110b;
+  --mushaf-sheet-muted: #6f685d;
+  --mushaf-sheet-border: #d9d1c2;
+  --mushaf-sheet-rule: #15110b;
   --reader-page-bg: #0f172a;
 
   --background: #07111f;
@@ -32,6 +47,23 @@
 
   --app-purple: var(--accent);
   --app-purple-muted: var(--accent-muted);
+
+  --font-inter: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-reading: var(--font-inter);
+  --font-quran-com: "UthmanicHafs", var(--font-kfgqpc-uthmani), "QPC V2",
+    "QCF", "Amiri Quran", "Scheherazade New", serif;
+  --font-arabic: var(--font-quran-com);
+  --font-amiri: Amiri, var(--font-arabic);
+
+  --qiraat-fatiha-bg: #fffdf8;
+  --qiraat-fatiha-text: #262626;
+  --qiraat-fatiha-muted: #6b7280;
+  --qiraat-fatiha-soft: #faf7f0;
+  --qiraat-fatiha-border: #e3ddd2;
+  --qiraat-fatiha-key-border: #777;
+  --qiraat-fatiha-shadow: 0 14px 44px rgba(15, 23, 42, 0.14);
 }
 
 @media (min-width: 1400px) {
@@ -71,7 +103,21 @@
   --app-purple: var(--accent);
   --app-purple-muted: var(--accent-muted);
 
-  --mushaf-sheet-chrome-bg: #fdfcfa;
+  --mushaf-reader-bg: #05070a;
+  --mushaf-sheet-chrome-bg: #071015;
+  --mushaf-sheet-inner-bg: #0b1217;
+  --mushaf-sheet-text: #edf3ec;
+  --mushaf-sheet-muted: #9da89d;
+  --mushaf-sheet-border: #273640;
+  --mushaf-sheet-rule: #d7e5d8;
+
+  --qiraat-fatiha-bg: #0f1b2d;
+  --qiraat-fatiha-text: #f8fafc;
+  --qiraat-fatiha-muted: #cbd5e1;
+  --qiraat-fatiha-soft: #17243a;
+  --qiraat-fatiha-border: #33445f;
+  --qiraat-fatiha-key-border: #7f92b0;
+  --qiraat-fatiha-shadow: 0 18px 58px rgba(0, 0, 0, 0.34);
 }
 
 :root[data-theme="light"],
@@ -98,7 +144,21 @@
   --app-purple: var(--accent);
   --app-purple-muted: var(--accent-muted);
 
-  --mushaf-sheet-chrome-bg: #fdfcfa;
+  --mushaf-reader-bg: #f3efe7;
+  --mushaf-sheet-chrome-bg: #f7f3eb;
+  --mushaf-sheet-inner-bg: #fffdf7;
+  --mushaf-sheet-text: #15110b;
+  --mushaf-sheet-muted: #6f685d;
+  --mushaf-sheet-border: #d9d1c2;
+  --mushaf-sheet-rule: #15110b;
+
+  --qiraat-fatiha-bg: #fffdf8;
+  --qiraat-fatiha-text: #262626;
+  --qiraat-fatiha-muted: #6b7280;
+  --qiraat-fatiha-soft: #faf7f0;
+  --qiraat-fatiha-border: #e3ddd2;
+  --qiraat-fatiha-key-border: #777;
+  --qiraat-fatiha-shadow: 0 14px 44px rgba(15, 23, 42, 0.14);
 }
 
 @theme inline {
@@ -130,13 +190,70 @@ a,
   -webkit-tap-highlight-color: transparent;
 }
 
+.home-primary-action,
+.home-secondary-action {
+  display: inline-flex;
+  min-height: 3rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.75rem 2rem;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease,
+    opacity 0.16s ease;
+}
+
+.home-primary-action {
+  background: var(--app-accent);
+  color: #06111c;
+  font-weight: 650;
+}
+
+.home-primary-action:hover {
+  opacity: 0.92;
+}
+
+.home-secondary-action {
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  font-weight: 500;
+}
+
+.home-secondary-action:hover {
+  border-color: color-mix(in oklab, var(--app-accent) 45%, var(--app-border));
+}
+
+@media (min-width: 640px) {
+  .home-primary-action,
+  .home-secondary-action {
+    width: auto;
+  }
+}
+
 /* Qurʼān text — Madinah / KFQPC Uthmani Hafs primary */
 .arabic-text {
-  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), Amiri, serif;
+  font-family: var(--font-quran-com);
   direction: rtl;
   unicode-bidi: isolate;
   text-align: right;
   line-height: 2.05;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+.font-kfgqpc,
+.font-arabic,
+[lang="ar"],
+[dir="rtl"] {
+  font-family: var(--font-quran-com);
+  unicode-bidi: isolate;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
 }
 
 /* Translation / study view — Arabic block size (plain + Khalaf). Plain CSS so size is never dropped by Tailwind scanning. */
@@ -145,7 +262,7 @@ a,
 }
 
 .arabic-display-title {
-  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), serif;
+  font-family: var(--font-quran-com);
   direction: rtl;
   unicode-bidi: isolate;
   text-align: center;
@@ -191,8 +308,7 @@ a,
 }
 
 .arabic-ayah {
-  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), Amiri,
-    "Scheherazade New", serif;
+  font-family: var(--font-quran-com);
   direction: rtl;
   unicode-bidi: isolate;
   text-align: right;
@@ -395,27 +511,148 @@ a,
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--app-accent) 26%, transparent);
 }
 
+.reader-view-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(92px, 1fr));
+  width: min(100%, 280px);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--app-card) 82%, transparent);
+}
+
+.reader-view-button {
+  appearance: none;
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--app-text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.reader-view-button[data-active="true"] {
+  background: var(--app-card-elevated);
+  color: var(--app-text);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.14);
+}
+
+.mushaf-reading-toolbar {
+  position: sticky;
+  top: 64px;
+  z-index: 30;
+  border-bottom: 1px solid var(--app-border);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  padding: 0.55rem 1rem;
+  backdrop-filter: blur(18px);
+}
+
+.mushaf-reading-toolbar-inner {
+  display: flex;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mushaf-page-nav {
+  position: fixed;
+  right: max(0.85rem, env(safe-area-inset-right, 0px));
+  bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+  left: max(0.85rem, env(safe-area-inset-left, 0px));
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 0.8fr 1fr minmax(92px, 1fr) 1fr 0.8fr;
+  gap: 0.35rem;
+  align-items: center;
+  width: min(100% - 1.7rem, 620px);
+  margin-inline: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--app-card) 88%, transparent);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(18px);
+}
+
+.mushaf-page-nav-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mushaf-page-nav-button-primary {
+  border-color: color-mix(in oklab, var(--app-accent) 34%, var(--app-border));
+  background: color-mix(in oklab, var(--app-accent) 12%, var(--app-card));
+  color: var(--app-text);
+}
+
+.mushaf-page-nav-button.is-disabled {
+  opacity: 0.32;
+}
+
+.mushaf-page-nav-count {
+  display: flex;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--app-text-secondary);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 10px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.mushaf-page-nav-count strong {
+  color: var(--app-text);
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+  line-height: 1.1;
+}
+
 /* ── Madīnah fifteen-line mushaf (printed-page look; scoped — does not affect legacy mushaf UIs) ── */
 .madinah-mushaf-scope .mushaf-page-wrapper {
   width: 100%;
-  min-height: calc(100vh - 140px);
+  min-height: calc(100dvh - 118px);
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  background: #f3f0e8;
-  padding: 48px 24px 96px;
+  align-items: center;
+  background: var(--mushaf-reader-bg);
+  padding: clamp(0.75rem, 2vw, 1.25rem) clamp(0.55rem, 2vw, 1.25rem)
+    calc(5.8rem + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
 .madinah-mushaf-scope .mushaf-page {
-  width: min(92vw, 820px);
+  width: min(100%, 820px);
+  min-height: min(66rem, calc(100dvh - 12.5rem));
   box-sizing: border-box;
-  background: #fffdf8;
-  color: #111;
-  padding: clamp(32px, 5vw, 64px);
-  border: 1px solid #d8d2c4;
-  border-radius: 18px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
+  background: var(--mushaf-sheet-inner-bg);
+  color: var(--mushaf-sheet-text);
+  padding: clamp(1.45rem, 4vw, 3.4rem);
+  border: 1px solid var(--mushaf-sheet-border);
+  border-radius: 8px;
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
 }
@@ -426,27 +663,29 @@ a,
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), serif;
-  font-size: 0.8rem;
-  border-bottom: 2px solid #111;
-  padding-bottom: 4px;
+  font-family: var(--font-quran-com);
+  font-size: clamp(0.72rem, 1.8vw, 0.9rem);
+  border-bottom: 1.5px solid var(--mushaf-sheet-rule);
+  padding-bottom: 0.3rem;
+  color: var(--mushaf-sheet-muted);
 }
 
 .madinah-mushaf-scope .mushaf-lines {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 14px 0 10px;
+  flex: 1 1 auto;
+  justify-content: space-evenly;
+  gap: clamp(0.28rem, 1dvh, 1.05rem);
+  padding: clamp(0.55rem, 1.5dvh, 1.1rem) 0 clamp(0.2rem, 1dvh, 0.65rem);
 }
 
 .madinah-mushaf-scope .mushaf-line {
-  font-family: var(--font-kfgqpc-uthmani), var(--font-arabic), Amiri,
-    "Scheherazade New", serif;
+  font-family: var(--font-quran-com);
   direction: rtl;
   unicode-bidi: isolate;
   text-align: right;
-  font-size: clamp(1.75rem, 3vw, 2.7rem);
-  line-height: 1.85;
+  font-size: clamp(1.45rem, 3.7vw, 2.7rem);
+  line-height: 1.72;
   white-space: normal;
   letter-spacing: normal;
   word-spacing: normal;
@@ -467,8 +706,42 @@ a,
   flex-shrink: 0;
   text-align: center;
   font-size: 0.85rem;
-  color: #444;
-  padding-top: 6px;
+  color: var(--mushaf-sheet-muted);
+  padding-top: 0.4rem;
+}
+
+@media (max-width: 640px) {
+  .mushaf-reading-toolbar {
+    top: 56px;
+    padding-inline: 0.75rem;
+  }
+
+  .mushaf-page-nav {
+    grid-template-columns: 1fr 1fr minmax(74px, 0.9fr) 1fr 1fr;
+  }
+
+  .mushaf-page-nav-button {
+    min-height: 42px;
+    font-size: 12px;
+  }
+
+  .mushaf-page-nav-count {
+    font-size: 9px;
+  }
+
+  .madinah-mushaf-scope .mushaf-page {
+    min-height: calc(100dvh - 12.5rem);
+    padding: clamp(1rem, 5vw, 1.45rem);
+  }
+
+  .madinah-mushaf-scope .mushaf-page-header {
+    height: 22px;
+  }
+
+  .madinah-mushaf-scope .mushaf-line {
+    font-size: clamp(1.28rem, 6.3vw, 2rem);
+    line-height: 1.68;
+  }
 }
 
 .label-eyebrow {
@@ -547,9 +820,9 @@ a,
   margin-inline: auto;
   padding: clamp(2rem, 4.5vw, 2.75rem) clamp(1.25rem, 3.5vw, 1.75rem);
   background: var(--mushaf-sheet-chrome-bg);
-  color: #111;
-  border-radius: 12px;
-  border: 1px solid color-mix(in oklab, #d6d3c9 85%, var(--app-border));
+  color: var(--mushaf-sheet-text);
+  border-radius: 8px;
+  border: 1px solid var(--mushaf-sheet-border);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1);
 }
 
@@ -571,7 +844,7 @@ a,
   margin: 0 auto;
   padding: clamp(1.25rem, 3.5vw, 2.25rem) clamp(0.85rem, 2.2vw, 1.5rem);
   background: var(--mushaf-sheet-inner-bg);
-  color: #111;
+  color: var(--mushaf-sheet-text);
   border: none;
   box-shadow: none;
   display: flex;
@@ -589,8 +862,7 @@ a,
  * redistribute Arabic reliably in Blink/WebKit, so gutters are deterministic.
  */
 .mushaf-print-shell .mushaf-line {
-  font-family: var(--font-kfgqpc-uthmani), var(--font-amiri), var(--font-arabic),
-    serif;
+  font-family: var(--font-quran-com);
   font-size: clamp(1.375rem, 2.2vw + 0.45rem, 2.25rem);
   text-align: right;
   line-height: 2.05;
@@ -640,41 +912,496 @@ a,
 
 /* Khalaf colour legend (matches `data/khalaf-an-hamzah-overrides.json` class names).
    “Diff from Ḥafs” magenta aligned with scanned colour-mushaf facsimiles (see key component). */
+.madinah-mushaf-scope .khalaf-mark-diff,
 .mushaf-print-shell .khalaf-mark-diff,
 .mushaf-print-shell .mushaf-line .khalaf-mark-diff {
   color: #ff39d5 !important;
   font-weight: 600;
 }
 
+.madinah-mushaf-scope .khalaf-mark-imalah,
 .mushaf-print-shell .khalaf-mark-imalah,
 .mushaf-print-shell .mushaf-line .khalaf-mark-imalah {
   color: #c2410c !important;
 }
 
+.madinah-mushaf-scope .khalaf-mark-sakt,
 .mushaf-print-shell .khalaf-mark-sakt,
 .mushaf-print-shell .mushaf-line .khalaf-mark-sakt {
   color: #0891b2 !important;
 }
 
+.madinah-mushaf-scope .khalaf-mark-ishmam,
 .mushaf-print-shell .khalaf-mark-ishmam,
 .mushaf-print-shell .mushaf-line .khalaf-mark-ishmam {
   color: #2563eb !important;
 }
 
+.madinah-mushaf-scope .khalaf-mark-idgham,
 .mushaf-print-shell .khalaf-mark-idgham,
 .mushaf-print-shell .mushaf-line .khalaf-mark-idgham {
   color: #ca8a04 !important;
 }
 
+.madinah-mushaf-scope .warsh-mark-diff {
+  color: #d91f2a !important;
+  font-weight: 650;
+}
+
+.madinah-mushaf-scope .warsh-mark-naql {
+  color: #f97316 !important;
+  font-weight: 650;
+}
+
+.madinah-mushaf-scope .warsh-mark-taqlil {
+  color: #1d4ed8 !important;
+  font-weight: 650;
+}
+
+.madinah-mushaf-scope .warsh-mark-madd {
+  color: #0e7490 !important;
+  font-weight: 650;
+}
+
+.madinah-mushaf-scope .warsh-mark-badal {
+  color: #15803d !important;
+  font-weight: 650;
+}
+
+.madinah-mushaf-scope .warsh-mark-silah {
+  color: #ca8a04 !important;
+  font-weight: 650;
+}
+
+.mushaf-khalaf-page-key {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.34rem 0.62rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--mushaf-sheet-rule) 42%, transparent);
+  padding-bottom: 0.42rem;
+  color: var(--mushaf-sheet-muted);
+  font-family: var(--font-inter), sans-serif;
+  font-size: clamp(0.5rem, 1.2vw, 0.72rem);
+  line-height: 1.25;
+}
+
+.mushaf-khalaf-page-key p {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  font-weight: 700;
+  color: var(--mushaf-sheet-text);
+}
+
+.mushaf-khalaf-page-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.khalaf-key-dot {
+  display: inline-block;
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 999px;
+}
+
+.khalaf-key-diff {
+  background: #ff39d5;
+}
+
+.khalaf-key-imalah {
+  background: #c2410c;
+}
+
+.khalaf-key-idgham {
+  background: #ca8a04;
+}
+
+.khalaf-key-sakt {
+  background: #22b8cf;
+}
+
+.khalaf-key-ishmam {
+  background: #f97316;
+}
+
+.warsh-key-dot {
+  display: inline-block;
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 999px;
+}
+
+.warsh-key-diff {
+  background: #d91f2a;
+}
+
+.warsh-key-naql {
+  background: #f97316;
+}
+
+.warsh-key-taqlil {
+  background: #1d4ed8;
+}
+
+.warsh-key-madd {
+  background: #0e7490;
+}
+
+.warsh-key-badal {
+  background: #15803d;
+}
+
+.warsh-fatiha-scan-page {
+  width: min(92vw, 620px);
+  min-height: min(960px, calc(100dvh - 8.5rem));
+  box-sizing: border-box;
+  border: clamp(0.65rem, 2.2vw, 1.25rem) solid #1c1712;
+  border-radius: 4px;
+  background:
+    linear-gradient(135deg, transparent 35%, rgba(255, 255, 255, 0.08) 35% 45%, transparent 45%) 0 0 / 22px 22px,
+    #1c1712;
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.22);
+  color: #171717;
+  padding: clamp(0.65rem, 2vw, 1.15rem);
+}
+
+.warsh-fatiha-scan-inner {
+  min-height: calc(min(960px, calc(100dvh - 8.5rem)) - 4rem);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #1e1b16;
+  background: #fffdf8;
+  padding: clamp(1.1rem, 3.2vw, 2rem) clamp(0.8rem, 3.6vw, 1.8rem) clamp(1.25rem, 3.4vw, 2rem);
+}
+
+.warsh-fatiha-banner {
+  display: grid;
+  grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem;
+  align-items: center;
+  gap: clamp(0.35rem, 1vw, 0.75rem);
+  min-height: 3.2rem;
+  border: 2px solid #3a6238;
+  background:
+    linear-gradient(90deg, #0f3519, #315d2f 18%, #fffdf8 18% 82%, #315d2f 82%, #0f3519);
+  color: #171717;
+  font-family: var(--font-quran-com) !important;
+}
+
+.warsh-banner-title {
+  display: inline-flex;
+  min-height: 2.2rem;
+  align-items: center;
+  justify-content: center;
+  border-inline: 1px solid #d6d0c3;
+  background: #fffdf8;
+  font-size: clamp(1.2rem, min(3.4vw, 2.6dvh), 2.1rem);
+  line-height: 1.2;
+}
+
+.warsh-banner-medallion {
+  display: inline-flex;
+  width: 2.1rem;
+  height: 2.1rem;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  border: 2px solid #07120a;
+  border-radius: 999px;
+  background: #244f23;
+  color: #fff;
+  font-family: var(--font-quran-com) !important;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.warsh-fatiha-scan-lines {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding-block: clamp(1rem, 3dvh, 2rem) clamp(0.6rem, 2dvh, 1.2rem);
+  font-family: var(--font-quran-com) !important;
+}
+
+.warsh-scan-line {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(0.28rem, 1.1vw, 0.75rem);
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: center;
+  white-space: nowrap;
+  color: #171717;
+  font-family: var(--font-quran-com) !important;
+  font-size: clamp(1.45rem, min(6vw, 4dvh), 3rem);
+  line-height: 1.75;
+}
+
+.warsh-bismillah {
+  font-size: clamp(1.35rem, min(5.1vw, 3.4dvh), 2.55rem);
+}
+
+.warsh-scan-ayah {
+  display: inline-flex;
+  width: 1.35em;
+  height: 1.35em;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 0.13em solid #090909;
+  border-radius: 50%;
+  background: #42b8f4;
+  color: #07111f;
+  font-family: var(--font-quran-com) !important;
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 0.08em #090909;
+}
+
+.warsh-fatiha-key {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem 1.1rem;
+  border: 2px solid #77746d;
+  border-radius: 999px;
+  background: #fffdf8;
+  padding: clamp(0.55rem, 1.8vw, 0.85rem) clamp(0.75rem, 2.2vw, 1.4rem);
+  color: #171717;
+  font-family: var(--font-quran-com) !important;
+  font-size: clamp(0.7rem, min(2.1vw, 1.8dvh), 1rem);
+  line-height: 1.35;
+}
+
+.warsh-fatiha-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  white-space: nowrap;
+}
+
+.warsh-fatiha-key-plain {
+  border-color: #d6d0c3;
+  color: #343434;
+}
+
+.warsh-fatiha-key-plain span + span::before {
+  content: "·";
+  margin-inline-end: 1.1rem;
+  color: #8b857b;
+}
+
+@media (max-width: 640px) {
+  .warsh-fatiha-scan-page {
+    width: min(96vw, 560px);
+  }
+
+  .warsh-fatiha-scan-inner {
+    padding-inline: clamp(0.55rem, 2.5vw, 1rem);
+  }
+
+  .warsh-scan-line {
+    font-size: clamp(1.08rem, 5.4vw, 2rem);
+  }
+}
+
+.khalaf-fatiha-page {
+  width: min(92vw, 760px) !important;
+  height: min(940px, calc(100dvh - 7.1rem)) !important;
+  min-height: min(760px, calc(100dvh - 7.1rem)) !important;
+  background: #fffdf8 !important;
+  color: #262626 !important;
+  border: clamp(0.55rem, 1.8vw, 1rem) solid #d8d3ca !important;
+  border-radius: 4px !important;
+  box-shadow: 0 14px 44px rgba(15, 23, 42, 0.14) !important;
+  padding: clamp(0.9rem, 2.5vw, 1.65rem) clamp(0.8rem, 3.6vw, 2.1rem) clamp(0.75rem, 2vw, 1.15rem) !important;
+  text-align: center !important;
+}
+
+.khalaf-fatiha-fixed {
+  justify-content: space-between !important;
+  overflow: hidden !important;
+}
+
+.khalaf-fatiha-heading {
+  display: flex;
+  width: 100%;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center !important;
+  font-family: var(--font-quran-com) !important;
+  color: #262626;
+}
+
+.khalaf-fatiha-surah-name {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.3rem, 1.1vw, 0.75rem);
+  font-size: clamp(1.65rem, min(5.8vw, 4.4dvh), 3.55rem);
+  line-height: 1.22;
+  text-align: center !important;
+}
+
+.khalaf-fatiha-meta {
+  margin: clamp(0.12rem, 0.8dvh, 0.42rem) 0 0;
+  font-size: clamp(1.2rem, min(4.3vw, 3.4dvh), 2.65rem);
+  line-height: 1.22;
+  text-align: center !important;
+}
+
+.khalaf-fatiha-english-name {
+  margin: clamp(0.15rem, 0.7dvh, 0.35rem) 0 0;
+  width: 100%;
+  font-family: var(--font-inter), sans-serif;
+  font-size: clamp(0.72rem, min(1.65vw, 1.35dvh), 1.02rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-align: center !important;
+  color: #6b7280;
+}
+
+.khalaf-fatiha-lines {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: clamp(0.08rem, 0.7dvh, 0.5rem);
+  padding-block: clamp(0.35rem, 1.25dvh, 0.9rem);
+  text-align: center !important;
+  font-family: var(--font-quran-com) !important;
+  color: #262626;
+}
+
+.khalaf-fatiha-line {
+  margin: 0;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: center !important;
+  white-space: nowrap;
+  font-size: clamp(2.15rem, min(8vw, 6.1dvh), 4.55rem);
+  line-height: 1.42;
+  color: #262626;
+  font-family: var(--font-quran-com) !important;
+}
+
+.khalaf-fatiha-line:first-child {
+  font-size: clamp(1.9rem, min(7vw, 5.25dvh), 3.85rem);
+}
+
+.khalaf-fatiha-fixed .khalaf-mark-diff {
+  color: #ff39d5 !important;
+  font-weight: 800 !important;
+}
+
+.khalaf-fatiha-fixed .khalaf-mark-imalah {
+  color: #c2410c !important;
+  font-weight: 800 !important;
+}
+
+.khalaf-fatiha-fixed .khalaf-mark-idgham {
+  color: #ca8a04 !important;
+  font-weight: 800 !important;
+}
+
+.khalaf-fatiha-line .mushaf-line-token {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.khalaf-fatiha-line .annotated-ayah-medallion {
+  display: inline-flex;
+  width: 1.35em;
+  height: 1.35em;
+  align-items: center;
+  justify-content: center;
+  border: 0.08em solid currentColor;
+  border-radius: 50%;
+  margin-inline: 0.16em;
+  color: #262626;
+  font-family: var(--font-quran-com) !important;
+  font-size: 0.62em;
+  line-height: 1;
+  vertical-align: middle;
+  box-shadow:
+    inset 0 0 0 0.08em #fff,
+    0 0 0 0.035em currentColor;
+}
+
+.khalaf-fatiha-line .mushaf-line-gutter {
+  flex: 0 0 clamp(0.16rem, 0.8vw, 0.58rem);
+}
+
+.khalaf-fatiha-bottom-key {
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.35rem, 1.3vw, 0.8rem) clamp(0.65rem, 2.4vw, 1.45rem);
+  border: 2px solid #d6d0c3;
+  border-radius: 999px;
+  background: #fffdf8;
+  padding: clamp(0.4rem, 1.25vw, 0.68rem) clamp(0.6rem, 2vw, 1.1rem);
+  font-family: var(--font-quran-com) !important;
+  font-size: clamp(0.68rem, min(1.65vw, 1.35dvh), 0.96rem);
+  line-height: 1.35;
+  color: #262626;
+  text-align: center !important;
+}
+
+.khalaf-fatiha-bottom-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .khalaf-fatiha-page {
+    width: min(96vw, 560px) !important;
+    padding-inline: clamp(0.7rem, 3vw, 1.2rem) !important;
+  }
+
+  .khalaf-fatiha-line {
+    font-size: clamp(1.12rem, 5.6vw, 2.05rem);
+  }
+}
+
 .mushaf-ayah-digit {
-  font-family: var(--font-arabic), serif;
+  font-family: var(--font-quran-com);
   line-height: 1;
   direction: rtl;
   unicode-bidi: isolate;
 }
 
 .mushaf-bismillah-calligraphy {
-  font-family: var(--font-amiri), var(--font-arabic), serif;
+  font-family: var(--font-quran-com);
   font-weight: 600;
   font-size: clamp(1.65rem, 4.5vw, 2.5rem);
   line-height: 1.85;
@@ -702,7 +1429,7 @@ a,
 /* Khalaf annotation study mode — inline word spans only (no flex between words).
    Inherits font-size from `.study-verse-arabic` wrapper (same as plain Arabic in study). */
 .khalaf-coloured-ayah {
-  font-family: var(--font-arabic), "Amiri", serif;
+  font-family: var(--font-quran-com);
   direction: rtl;
   unicode-bidi: isolate;
   text-align: right;

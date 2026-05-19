@@ -124,6 +124,8 @@ export function FloatingAudioButton({
     verseKeyProp?.trim() ||
     trackedVerseKey ||
     `${chapterId}:1`;
+  const effectiveVerseKeyRef = useRef(effectiveVerseKey);
+  effectiveVerseKeyRef.current = effectiveVerseKey;
 
   const reciterLabel =
     CHAPTER_RECITERS.find((r) => r.id === reciterId)?.label ?? "";
@@ -227,7 +229,7 @@ export function FloatingAudioButton({
       a.load();
     }
     setPlaying(false);
-    emitAudioState(effectiveVerseKey, false);
+    emitAudioState(effectiveVerseKeyRef.current, false);
   }, []);
 
   useEffect(() => {
@@ -300,7 +302,7 @@ export function FloatingAudioButton({
     } finally {
       setLoading(false);
     }
-  }, [effectiveVerseKey, reciterId, resolveAudioUrl]);
+  }, [closeOnPlayStart, effectiveVerseKey, reciterId, resolveAudioUrl]);
 
   const playSpecificVerse = useCallback(
     async (targetVerseKey: string, allowTogglePause: boolean) => {
@@ -348,7 +350,7 @@ export function FloatingAudioButton({
         setLoading(false);
       }
     },
-    [reciterId, resolveAudioUrl]
+    [closeOnPlayStart, reciterId, resolveAudioUrl]
   );
 
   useEffect(() => {
@@ -362,6 +364,7 @@ export function FloatingAudioButton({
         purge();
         return;
       }
+      window.dispatchEvent(new CustomEvent("quran-surah-audio-stop"));
       void playSpecificVerse(verseKey, false);
     };
     const onToggleVerse = (event: Event) => {
@@ -369,8 +372,10 @@ export function FloatingAudioButton({
       const verseKey = custom.detail?.verseKey?.trim();
       if (!verseKey) return;
       setTrackedVerseKey(verseKey);
+      window.dispatchEvent(new CustomEvent("quran-surah-audio-stop"));
       void playSpecificVerse(verseKey, true);
     };
+    const onStop = () => purge();
 
     window.addEventListener(
       "quran-audio-play-verse",
@@ -380,6 +385,7 @@ export function FloatingAudioButton({
       "quran-audio-toggle-verse",
       onToggleVerse as EventListener
     );
+    window.addEventListener("quran-audio-stop", onStop);
     return () =>
       {
         window.removeEventListener(
@@ -390,8 +396,9 @@ export function FloatingAudioButton({
           "quran-audio-toggle-verse",
           onToggleVerse as EventListener
         );
+        window.removeEventListener("quran-audio-stop", onStop);
       };
-  }, [playSpecificVerse]);
+  }, [playSpecificVerse, purge]);
 
   const onReciterChange = (id: ChapterReciterId) => {
     try {

@@ -31,61 +31,94 @@ export function MushafPrintedNav() {
   const searchParams = useSearchParams();
   const page = clampPrintedPage(searchParams.get("mushafPage"));
 
-  const canPrev = page > MADINAH_MIN_PAGE;
-  const canNext = page < MADINAH_MAX_PAGE;
-
-  const prevHref = hrefWithPage(pathname, searchParams, page - 1);
-  const nextHref = hrefWithPage(pathname, searchParams, page + 1);
-  const navBtnStyle = {
+  const nextPage = page >= MADINAH_MAX_PAGE ? MADINAH_MIN_PAGE : page + 1;
+  const nextHref = hrefWithPage(pathname, searchParams, nextPage);
+  const lastHref = hrefWithPage(pathname, searchParams, MADINAH_MAX_PAGE);
+  const navStyle = {
+    position: "fixed" as const,
+    zIndex: 40,
+    left: "max(0.85rem, env(safe-area-inset-left, 0px))",
+    right: "max(0.85rem, env(safe-area-inset-right, 0px))",
+    bottom: "max(0.85rem, env(safe-area-inset-bottom, 0px))",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "0.35rem",
+    width: "min(calc(100% - 1.7rem), 620px)",
+    marginInline: "auto",
+    padding: "0.35rem",
+    border: "1px solid var(--app-border)",
+    borderRadius: "8px",
+    background: "color-mix(in oklab, var(--app-card) 90%, transparent)",
+    boxShadow: "0 18px 48px rgba(0, 0, 0, 0.24)",
+    backdropFilter: "blur(18px)",
+  };
+  const pageLabelStyle = {
+    minHeight: "44px",
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    minHeight: "34px",
-    padding: "0.45rem 0.85rem",
-    borderRadius: "999px",
-    border: "1px solid var(--app-border)",
-    background: "var(--app-card)",
-    fontSize: "13px",
+    paddingInline: "0.8rem",
+    borderRadius: "6px",
     color: "var(--app-text-secondary)",
+    fontSize: "12px",
+    fontWeight: 650,
+    textAlign: "center" as const,
+    whiteSpace: "nowrap" as const,
+  };
+  const buttonStyle = {
+    minHeight: "44px",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    minWidth: "118px",
+    borderRadius: "6px",
+    fontSize: "13px",
+    fontWeight: 700,
     textDecoration: "none",
     whiteSpace: "nowrap" as const,
+    border: "1px solid color-mix(in oklab, var(--app-accent) 34%, var(--app-border))",
+    background: "color-mix(in oklab, var(--app-accent) 12%, var(--app-card))",
+    color: "var(--app-text)",
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "0.75rem",
-        flexWrap: "wrap",
-      }}
+    <nav
+      className="mushaf-page-nav"
+      aria-label="Mushaf page navigation"
+      style={navStyle}
     >
-      {canPrev ? (
-        <Link
-          href={prevHref}
-          scroll={false}
-          style={navBtnStyle}
-        >
-          ← Previous
-        </Link>
-      ) : (
-        <span style={{ ...navBtnStyle, opacity: 0.35 }}>← Previous</span>
-      )}
+      <Link
+        href={lastHref}
+        scroll={false}
+        className="mushaf-page-nav-button"
+        aria-label="Last printed page"
+        style={buttonStyle}
+      >
+        Last page
+      </Link>
 
-      <p className="font-mono text-[13px] tabular-nums text-app-text">{page}</p>
+      <p
+        className="mushaf-page-nav-count"
+        aria-live="polite"
+        style={{ ...pageLabelStyle, margin: 0 }}
+      >
+        Page {page} of {MADINAH_MAX_PAGE}
+      </p>
 
-      {canNext ? (
-        <Link
-          href={nextHref}
-          scroll={false}
-          style={navBtnStyle}
-        >
-          Next →
-        </Link>
-      ) : (
-        <span style={{ ...navBtnStyle, opacity: 0.35 }}>Next →</span>
-      )}
-    </div>
+      <Link
+        href={nextHref}
+        scroll={false}
+        className="mushaf-page-nav-button mushaf-page-nav-button-primary"
+        aria-label={
+          page >= MADINAH_MAX_PAGE
+            ? "Next printed page, wraps to first page"
+            : "Next printed page"
+        }
+        style={buttonStyle}
+      >
+        Next page
+      </Link>
+    </nav>
   );
 }

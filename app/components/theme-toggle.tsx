@@ -20,7 +20,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       "data-theme",
       saved === "light" ? "light" : "dark"
     );
-    setTheme(saved);
+    window.queueMicrotask(() => setTheme(saved));
   }, []);
 
   const sync = (next: UiTheme) => {

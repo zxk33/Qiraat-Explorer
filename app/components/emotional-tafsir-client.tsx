@@ -182,7 +182,11 @@ export function EmotionalTafsirClient() {
             <p
               dir="rtl"
               lang="ar"
-              className="arabic-text mb-5 text-right text-[clamp(2rem,4vw,3rem)] leading-[1.95] text-app-text"
+              className="arabic-text mb-7 text-right text-[clamp(3rem,7vw,5.8rem)] leading-[2.05] text-app-text"
+              style={{
+                fontFamily: "var(--font-quran-com)",
+                textWrap: "balance",
+              }}
             >
               {verse.textUthmani}
             </p>
